@@ -1114,7 +1114,10 @@ function parseImport(text){
       separator=line.indexOf(candidate);
       if(separator>=0){delimiter=candidate;break;}
     }
-    if(separator>=0) return [line.slice(0,separator).trim(),line.slice(separator+delimiter.length).trim()];
+    if(separator>=0){
+      const rest=line.slice(separator+delimiter.length),next=rest.indexOf(delimiter);
+      return [line.slice(0,separator).trim(),(next<0?rest:rest.slice(0,next)).trim(),next<0?'':rest.slice(next+delimiter.length).trim()];
+    }
     // Legacy format: split at first whitespace for older lists.
     separator=line.search(/\s/);
     if(separator<1)return ['', ''];
@@ -1142,9 +1145,10 @@ $('importBtn').addEventListener('click',()=>{
   const rows=parseImport($('bulk').value);
   if(!rows.length){$('importMsg').textContent='Не нашла пары «слово — перевод». Используй формат: слово один пробел перевод.';return}
   let added=0,skipped=0;
-  rows.forEach(([front,back])=>{
-    if(state.cards.some(card=>card.set===set&&card.front.toLocaleLowerCase('ru')===front.toLocaleLowerCase('ru'))){skipped++;return}
-    state.cards.push({id:makeId('c'),set,front,back,example:'',due:now(),step:0,seen:0,correct:0,wrong:0,new:true});added++;
+  rows.forEach(([front,back,example=''])=>{
+    const same=state.cards.find(card=>card.set===set&&card.front.toLocaleLowerCase('ru')===front.toLocaleLowerCase('ru'));
+    if(same){if(example)same.example=example;skipped++;return}
+    state.cards.push({id:makeId('c'),set,front,back,example,due:now(),step:0,seen:0,correct:0,wrong:0,new:true});added++;
   });
   save();
   const moduleName=state.sets.find(item=>item.id===set)?.name||'модуль';
