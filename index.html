@@ -553,6 +553,17 @@ textarea.field{min-height:170px}
 .stress-option.wrong{border-color:#f0b3bd;background:#fff1f3;color:#b33e59}
 @media(max-width:760px){.mobile-nav{grid-template-columns:repeat(5,minmax(0,1fr))}.mobile-nav .nav-btn{font-size:9px;padding:8px 1px}.mobile-nav .nav-btn svg{width:20px;height:20px}.stress-mode-grid{grid-template-columns:1fr}.stress-mode-grid .mode-card{min-height:82px}.stress-mode-grid .mode-card small{display:block}.stress-row{align-items:flex-start}.stress-row-copy strong{font-size:16px}.stress-row-actions .icon-btn{width:36px;height:36px}}
 
+#stressHome+.panel,#stressListPanel{margin-top:16px}
+.stress-wide{width:100%;min-height:56px;font-size:16px}
+.stress-mark{color:#d9480f;text-decoration:underline}
+.stress-big{font-size:34px;font-weight:800;overflow-wrap:anywhere;text-align:center}
+.stress-done{font-size:22px;font-weight:750;text-align:center}
+.stress-prompt small{margin-top:10px;color:var(--muted);font-size:15px}
+.stress-letters{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px;max-width:100%;font-size:30px;font-weight:750}
+.stress-vowel{min-width:38px;min-height:52px;padding:0 4px;border:2px solid #d9d4ff;border-radius:12px;background:#f5f3ff;color:var(--ink);font-weight:800;touch-action:manipulation}
+.stress-vowel:disabled{opacity:1}
+.stress-vowel.right{background:#e4f7e7;border-color:#5fb872;color:#1f6b33}
+.stress-vowel.wrong{background:#ffecef;border-color:#e8879a;color:#b33e59}
 </style>
 </head>
 <body>
@@ -737,42 +748,46 @@ textarea.field{min-height:170px}
   </section>
 
   <section class="view" id="stress">
-    <div class="page-heading"><div><p class="eyebrow">ПІДГОТОВКА ДО НМТ</p><h2>Українські наголоси</h2><p class="lead">Вчи наголос разом з асоціаціями, які допомагають його запам’ятати</p></div><span class="count-chip" id="stressCount">0 слів</span></div>
-    <div class="panel" id="stressHome">
-      <div class="panel-head"><div><h3>Тренування</h3><p>Обери спосіб повторення</p></div></div>
-      <div class="stress-mode-grid">
-        <button class="mode-card" id="stressFlashMode"><span class="mode-icon">🗂️</span><strong>Картки</strong><small>Побач слово, згадай наголос і відкрий підказку</small></button>
-        <button class="mode-card" id="stressQuizMode"><span class="mode-icon">🎯</span><strong>Тест</strong><small>Обирай правильний варіант серед схожих</small></button>
-        <button class="mode-card" id="stressTypeMode"><span class="mode-icon">✍️</span><strong>Введення</strong><small>Самостійно позначай наголошену голосну великою літерою</small></button>
+    <div class="page-heading"><div><p class="eyebrow">ПІДГОТОВКА ДО НМТ</p><h2>Українські наголоси</h2><p class="lead">Понемногу каждый день: вспомнить, нажать на букву, повторить вовремя</p></div><span class="count-chip" id="stressCount">0 слов</span></div>
+    <div id="stressHome">
+      <div class="panel">
+        <div class="panel-head"><div><h3>Сегодня</h3><p id="stressToday"></p></div></div>
+        <button class="btn btn-primary stress-wide" type="button" id="stressStart">Учить сегодня</button>
+        <div class="form-actions"><button class="btn btn-soft" type="button" id="stressHard">Сложные слова</button><button class="btn btn-soft" type="button" id="stressExam">Режим экзамена</button><button class="btn btn-plain" type="button" id="stressFlash">Просто полистать</button></div>
+        <div class="field-group"><label class="field-label" for="stressPerDay">Новых слов в день</label><select class="field" id="stressPerDay"><option>0</option><option>3</option><option>5</option><option>8</option><option>10</option><option>15</option></select></div>
       </div>
-      <div class="form-actions"><button class="btn btn-primary" id="stressAddToggle">+ Додати слово</button><button class="btn btn-plain" id="stressImportToggle">Імпорт списку</button></div>
-    </div>
-    <div class="panel hide" id="stressEditorPanel">
-      <div class="panel-head"><div><h3 id="stressEditorTitle">Нове слово</h3><p>Наголошену голосну позначай великою літерою</p></div></div>
-      <div class="field-group"><label class="field-label" for="stressWord">Слово без позначки наголосу</label><input class="field" id="stressWord" placeholder="індустрія"></div>
-      <div class="field-group"><label class="field-label" for="stressAnswer">Правильний наголос</label><input class="field" id="stressAnswer" placeholder="індУстрія"></div>
-      <div class="field-group"><label class="field-label" for="stressMnemonic">Асоціація або фраза-підказка</label><input class="field" id="stressMnemonic" placeholder="індУстрія — індУса"></div>
-      <div class="form-actions"><button class="btn btn-primary" id="stressSave">Сохранить</button><button class="btn btn-plain" id="stressCancel">Отмена</button></div>
-      <p class="feedback" id="stressEditorFeedback"></p>
-    </div>
-    <div class="panel hide" id="stressImportPanel">
-      <div class="panel-head"><div><h3>Импорт слов</h3><p>Одна строка — одно слово</p></div></div>
-      <textarea class="field" id="stressBulk" placeholder="індустрія | індУстрія | індУстрія — індУса&#10;..." style="min-height:145px"></textarea>
-      <p class="field-hint">Формат строки: слово | правильный наголос | ассоциация. Последнее поле можно оставить пустым.</p>
-      <div class="form-actions"><button class="btn btn-primary" id="stressImport">Импортировать</button><button class="btn btn-plain" id="stressImportCancel">Отмена</button></div>
-      <p class="feedback" id="stressImportFeedback"></p>
+      <div class="panel">
+        <div class="panel-head"><div><h3>Прогресс</h3></div></div>
+        <div class="stat-grid"><div class="stat-card"><strong id="stressNewN">0</strong><span>новые</span></div><div class="stat-card"><strong id="stressLearnN">0</strong><span>учатся</span></div><div class="stat-card accent"><strong id="stressStrongN">0</strong><span>крепко помню</span></div></div>
+      </div>
     </div>
     <div class="panel" id="stressListPanel">
-      <div class="panel-head"><div><h3>Мой список</h3><p>Слова можно в любой момент редактировать или удалять</p></div></div>
+      <div class="panel-head"><div><h3>Мой список</h3><p>Ударную гласную пиши большой буквой, например агрОномія</p></div></div>
+      <div class="form-actions"><button class="btn btn-primary" type="button" id="stressAddToggle">+ Добавить слово</button><button class="btn btn-plain" type="button" id="stressImportToggle">Импорт списка</button></div>
+      <div class="hide" id="stressEditorPanel">
+        <h3 id="stressEditorTitle">Новое слово</h3>
+        <div class="field-group"><label class="field-label" for="stressAnswer">Слово с большой ударной буквой</label><input class="field" id="stressAnswer" autocapitalize="off" autocomplete="off" placeholder="агрОномія"></div>
+        <div class="field-group"><label class="field-label" for="stressNote">Значение (если от него зависит ударение)</label><input class="field" id="stressNote" placeholder="будівля"></div>
+        <div class="field-group"><label class="field-label" for="stressMnemonic">Моя ассоциация</label><input class="field" id="stressMnemonic"></div>
+        <div class="form-actions"><button class="btn btn-primary" type="button" id="stressSave">Сохранить</button><button class="btn btn-plain" type="button" id="stressCancel">Отмена</button></div>
+        <p class="feedback" id="stressEditorFeedback"></p>
+      </div>
+      <div class="hide" id="stressImportPanel">
+        <div class="field-group"><label class="field-label" for="stressBulk">Одно слово на строку</label><textarea class="field" id="stressBulk" placeholder="агрОномія&#10;зАмок (будівля)&#10;замОк (пристрій)&#10;черговИй | моя ассоциация"></textarea></div>
+        <p class="field-hint">Значение пиши в скобках, ассоциацию после знака |</p>
+        <div class="form-actions"><button class="btn btn-primary" type="button" id="stressImport">Импортировать</button><button class="btn btn-plain" type="button" id="stressImportCancel">Закрыть</button></div>
+        <p class="feedback" id="stressImportFeedback"></p>
+      </div>
+      <input class="field" id="stressSearch" placeholder="Найти слово" aria-label="Найти слово" style="margin:14px 0">
       <div class="entry-list" id="stressList"></div>
     </div>
     <div class="panel hide" id="stressSessionPanel">
-      <div class="study-topline"><button class="back-btn" id="stressSessionBack">← К списку</button><span class="pill" id="stressSessionCounter">1 / 1</span></div>
+      <div class="study-topline"><button class="back-btn" type="button" id="stressSessionBack">← Назад</button><span class="pill" id="stressSessionCounter"></span></div>
       <div class="study-progress"><span id="stressSessionProgress"></span></div>
       <div class="stress-prompt" id="stressPrompt"></div>
       <div id="stressMnemonicView" class="stress-mnemonic hide"></div>
-      <div class="stress-session-actions" id="stressSessionActions"></div>
       <p class="feedback" id="stressSessionFeedback" aria-live="polite"></p>
+      <div class="stress-session-actions" id="stressSessionActions"></div>
     </div>
   </section>
 </main>
@@ -1362,82 +1377,210 @@ function renderStats(){
   const max=Math.max(1,...counts.map(item=>item.count));counts.forEach(item=>{const row=document.createElement('div');row.className='week-row';const dayName=document.createElement('strong');dayName.textContent=item.date.toLocaleDateString('ru-RU',{weekday:'short',day:'numeric'});const track=document.createElement('div');track.className='progress-track';const fill=document.createElement('div');fill.className='progress-fill';fill.style.width=(item.count/max*100)+'%';track.append(fill);const value=document.createElement('span');value.className='week-count';value.textContent=item.count;row.append(dayName,track,value);$('weekStats').append(row)});
 }
 
-/* Отдельный модуль наголосів: хранится независимо от английских карточек */
+/* Отдельный модуль наголосів: интервальные повторения */
 const STRESS_STORE='slovar_stress_v1';
+const STRESS_VOWELS='аеєиіїоуюя',STRESS_GAPS=[1,3,7,14,30,60,120];
 let stressCards=[];
 try{stressCards=JSON.parse(localStorage.getItem(STRESS_STORE)||'[]');if(!Array.isArray(stressCards))stressCards=[];}catch(e){stressCards=[]}
-let stressEditingId=null,stressMode='',stressQueue=[],stressIndex=0,stressRevealed=false,stressAnswered=false,stressExpected='';
+let stressEditingId=null,stressRun=null;
 function saveStress(){try{localStorage.setItem(STRESS_STORE,JSON.stringify(stressCards));}catch(e){alert('Не удалось сохранить список наголосів.');}}
-function updateStressCount(){$('stressCount').textContent=stressCards.length+' '+(stressCards.length===1?'слово':stressCards.length>=2&&stressCards.length<=4?'слова':'слов');}
+const isVowel=ch=>STRESS_VOWELS.includes(ch.toLocaleLowerCase('uk'));
+const stressedAt=answer=>[...answer].map((ch,i)=>isVowel(ch)&&ch!==ch.toLocaleLowerCase('uk')?i:-1).filter(i=>i>=0);
+const dayStart=(plus=0)=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+plus);return d.getTime()};
+const stressById=id=>stressCards.find(c=>c.id===id);
+const perDay=()=>Number(state.settings.stressNew??5);
+const isNew=c=>!c.seen;
+const isDue=c=>c.seen&&(c.due||0)<dayStart(1);
+const isHard=c=>c.wrong>0&&(c.level||0)<4;
+function todayPlan(){
+  const due=stressCards.filter(isDue).sort((a,b)=>a.due-b.due);
+  const started=stressCards.filter(c=>c.started>=dayStart()).length;
+  return {due,fresh:stressCards.filter(isNew).slice(0,Math.max(0,perDay()-started))};
+}
+function parseStressLine(line){
+  let text=line.replace(/([аеєиіїоуюя])́/gi,(m,v)=>v.toLocaleUpperCase('uk')).replace(/^\s*(\d+[.)]|[•*\-–—])\s*/,'').trim();
+  let parts=text.split(/[|;\t]/).map(x=>x.trim()).filter(Boolean);
+  if(!parts.length)return null;
+  if(parts[1]&&parts[0].toLocaleLowerCase('uk')===parts[1].replace(/\s*\(.*\)/,'').toLocaleLowerCase('uk'))parts=parts.slice(1);
+  let note='';
+  const answer=parts[0].replace(/\(([^)]*)\)/g,(m,x)=>{note=x.trim();return ''}).replace(/[.,]+$/,'').trim();
+  return stressedAt(answer).length?{answer,note,mnemonic:parts.slice(1).join(' | ')}:null;
+}
+const newStressCard=data=>({id:makeId('st'),word:data.answer.toLocaleLowerCase('uk'),...data,level:0,due:0,seen:0,wrong:0});
+const el=(tag,cls,text)=>{const node=document.createElement(tag);if(cls)node.className=cls;if(text!==undefined)node.textContent=text;return node};
+function stressWordView(answer){
+  const wrap=el('span'),marks=stressedAt(answer);
+  [...answer].forEach((ch,i)=>wrap.append(marks.includes(i)?el('b','stress-mark',ch):document.createTextNode(ch)));
+  return wrap;
+}
+function updateStressCount(){
+  const n=stressCards.length;$('stressCount').textContent=n+' '+(n%10===1&&n%100!==11?'слово':n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?'слова':'слов');
+  const fresh=stressCards.filter(isNew).length,strong=stressCards.filter(c=>c.level>=4).length,plan=todayPlan();
+  $('stressNewN').textContent=fresh;$('stressStrongN').textContent=strong;$('stressLearnN').textContent=n-fresh-strong;
+  $('stressToday').textContent=!n?'Сначала добавь слова или импортируй список ниже':plan.due.length+plan.fresh.length?'Повторить: '+plan.due.length+' · новых: '+plan.fresh.length:'На сегодня всё сделано';
+  $('stressStart').disabled=!(plan.due.length+plan.fresh.length);
+  $('stressPerDay').value=String(perDay());
+}
 function renderStressList(){
-  const root=$('stressList');root.innerHTML='';updateStressCount();
-  if(!stressCards.length){root.append(makeEmpty('Список пока пуст','Добавь первое слово вручную или импортируй готовый список.'));return;}
-  stressCards.forEach(card=>{
-    const row=document.createElement('div');row.className='stress-row';
-    const copy=document.createElement('div');copy.className='stress-row-copy';
-    const word=document.createElement('strong');word.textContent=card.answer;
-    const hint=document.createElement('small');hint.textContent=card.mnemonic||card.word;copy.append(word,hint);
-    const actions=document.createElement('div');actions.className='stress-row-actions';
-    const edit=document.createElement('button');edit.type='button';edit.className='icon-btn';edit.textContent='✎';edit.setAttribute('aria-label','Редактировать');edit.addEventListener('click',()=>openStressEditor(card));
-    const del=document.createElement('button');del.type='button';del.className='icon-btn';del.textContent='×';del.setAttribute('aria-label','Удалить');del.addEventListener('click',()=>{if(!confirm('Удалить «'+card.word+'»?'))return;stressCards=stressCards.filter(x=>x.id!==card.id);saveStress();renderStressList();});
+  updateStressCount();
+  const root=$('stressList'),query=$('stressSearch').value.trim().toLocaleLowerCase('uk');root.innerHTML='';
+  if(!stressCards.length){root.append(makeEmpty('Список пока пуст','Добавь первое слово или импортируй готовый список.'));return;}
+  stressCards.filter(c=>c.word.includes(query)).forEach(card=>{
+    const row=el('div','stress-row'),copy=el('div','stress-row-copy'),title=el('strong');
+    title.append(stressWordView(card.answer));
+    copy.append(title,el('small','',[card.note,card.mnemonic].filter(Boolean).join(' · ')));
+    const actions=el('div','stress-row-actions'),edit=el('button','icon-btn','✎'),del=el('button','icon-btn','×');
+    edit.type=del.type='button';edit.setAttribute('aria-label','Редактировать');del.setAttribute('aria-label','Удалить');
+    edit.onclick=()=>openStressEditor(card);
+    del.onclick=()=>{if(!confirm('Удалить «'+card.word+'»?'))return;stressCards=stressCards.filter(x=>x.id!==card.id);saveStress();renderStressList();};
     actions.append(edit,del);row.append(copy,actions);root.append(row);
   });
 }
 function openStressEditor(card=null){
   stressEditingId=card?.id||null;$('stressEditorTitle').textContent=card?'Редактировать слово':'Новое слово';
-  $('stressWord').value=card?.word||'';$('stressAnswer').value=card?.answer||'';$('stressMnemonic').value=card?.mnemonic||'';
-  $('stressEditorFeedback').textContent='';$('stressEditorPanel').classList.remove('hide');$('stressImportPanel').classList.add('hide');$('stressWord').focus();
+  $('stressAnswer').value=card?.answer||'';$('stressNote').value=card?.note||'';$('stressMnemonic').value=card?.mnemonic||'';
+  $('stressEditorFeedback').textContent='';$('stressEditorPanel').classList.remove('hide');$('stressImportPanel').classList.add('hide');
+  $('stressEditorPanel').scrollIntoView({block:'center'});$('stressAnswer').focus();
 }
 $('stressAddToggle').addEventListener('click',()=>openStressEditor());
 $('stressCancel').addEventListener('click',()=>$('stressEditorPanel').classList.add('hide'));
 $('stressSave').addEventListener('click',()=>{
-  const word=$('stressWord').value.trim(),answer=$('stressAnswer').value.trim(),mnemonic=$('stressMnemonic').value.trim();
-  if(!word||!answer){$('stressEditorFeedback').textContent='Заполни слово и вариант с наголосом.';return;}
-  if(!/[АЕЄИІЇОУЮЯ]/.test(answer)){$('stressEditorFeedback').textContent='Отметь наголошенную гласную заглавной буквой, например індУстрія.';return;}
-  if(stressEditingId){const item=stressCards.find(x=>x.id===stressEditingId);if(item)Object.assign(item,{word,answer,mnemonic});}
-  else stressCards.push({id:makeId('st'),word,answer,mnemonic});
+  const answer=$('stressAnswer').value.trim(),note=$('stressNote').value.trim(),mnemonic=$('stressMnemonic').value.trim();
+  if(!stressedAt(answer).length){$('stressEditorFeedback').textContent='Напиши ударную гласную большой буквой.';return;}
+  const data={answer,note,mnemonic,word:answer.toLocaleLowerCase('uk')},item=stressById(stressEditingId);
+  if(item)Object.assign(item,data);else stressCards.push(newStressCard(data));
   saveStress();$('stressEditorPanel').classList.add('hide');renderStressList();
 });
 $('stressImportToggle').addEventListener('click',()=>{$('stressImportPanel').classList.remove('hide');$('stressEditorPanel').classList.add('hide');});
 $('stressImportCancel').addEventListener('click',()=>$('stressImportPanel').classList.add('hide'));
 $('stressImport').addEventListener('click',()=>{
-  const lines=$('stressBulk').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);let added=0,skipped=0,invalid=0;
-  lines.forEach(line=>{const parts=line.split(/[|;\t]/).map(x=>x.trim());if(parts.length<2||!parts[0]||!parts[1]||!/[АЕЄИІЇОУЮЯ]/.test(parts[1])){invalid++;return;}
-    const word=parts[0],answer=parts[1],mnemonic=parts.slice(2).join(' | ');
-    if(stressCards.some(x=>x.word.toLocaleLowerCase('uk')===word.toLocaleLowerCase('uk'))){skipped++;return;}
-    stressCards.push({id:makeId('st'),word,answer,mnemonic});added++;
+  let added=0,skipped=0;const bad=[];
+  $('stressBulk').value.split(/\r?\n/).map(x=>x.trim()).filter(x=>x.length>1).forEach(line=>{
+    const data=parseStressLine(line);
+    if(!data){bad.push(line);return;}
+    if(stressCards.some(c=>c.answer===data.answer)){skipped++;return;}
+    stressCards.push(newStressCard(data));added++;
   });
-  saveStress();renderStressList();$('stressImportFeedback').textContent='Добавлено: '+added+'. Повторы: '+skipped+'. Строк с ошибками: '+invalid+'.';if(added)$('stressBulk').value='';
+  saveStress();renderStressList();
+  $('stressImportFeedback').textContent='Добавлено: '+added+'. Повторы: '+skipped+'.'+(bad.length?' Не распознано: '+bad.length+'. Эти строки остались в поле.':'');
+  $('stressBulk').value=bad.join('\n');
 });
-function showStressHome(){ $('stressHome').classList.remove('hide');$('stressListPanel').classList.remove('hide');$('stressEditorPanel').classList.add('hide');$('stressImportPanel').classList.add('hide');$('stressSessionPanel').classList.add('hide');renderStressList(); }
+$('stressSearch').addEventListener('input',renderStressList);
+$('stressPerDay').addEventListener('change',()=>{state.settings.stressNew=Number($('stressPerDay').value);save();updateStressCount()});
+
+function showStressHome(){
+  stressRun=null;
+  $('stressHome').classList.remove('hide');$('stressListPanel').classList.remove('hide');$('stressSessionPanel').classList.add('hide');
+  $('stressEditorPanel').classList.add('hide');$('stressImportPanel').classList.add('hide');renderStressList();
+}
 function startStress(mode){
-  if(!stressCards.length){alert('Сначала добавь слова в список.');return;}
-  stressMode=mode;stressQueue=shuffleArray(stressCards);stressIndex=0;stressRevealed=false;stressAnswered=false;
-  $('stressHome').classList.add('hide');$('stressListPanel').classList.add('hide');$('stressEditorPanel').classList.add('hide');$('stressImportPanel').classList.add('hide');$('stressSessionPanel').classList.remove('hide');renderStressQuestion();
+  let cards;
+  if(mode==='today'){const plan=todayPlan();cards=shuffleArray([...plan.due.slice(0,30),...plan.fresh])}
+  else if(mode==='hard')cards=shuffleArray(stressCards.filter(isHard)).slice(0,20);
+  else if(mode==='exam')cards=shuffleArray(stressCards.filter(c=>[...c.answer].filter(isVowel).length>1)).slice(0,10);
+  else cards=shuffleArray(stressCards);
+  if(mode==='exam'&&cards.length<4){alert('Для экзамена нужно хотя бы 4 слова.');return;}
+  if(!cards.length){alert(mode==='hard'?'Сложных слов пока нет.':'Здесь пока нет слов.');return;}
+  stressRun={mode,queue:cards.map(c=>c.id),total:cards.length,done:0,right:0,missed:new Set(),introduced:new Set()};
+  $('stressHome').classList.add('hide');$('stressListPanel').classList.add('hide');$('stressSessionPanel').classList.remove('hide');
+  renderStressQuestion();window.scrollTo(0,0);
 }
-function stressButton(label,fn,kind='btn-primary'){const b=document.createElement('button');b.type='button';b.className='btn '+kind;b.textContent=label;b.addEventListener('click',fn);return b;}
+const stressButton=(label,fn,kind='btn-primary')=>{const b=el('button','btn '+kind,label);b.type='button';b.onclick=fn;return b};
+/* первый ответ в занятии решает, когда слово вернётся */
+function gradeStress(card,ok){
+  const run=stressRun,first=!run.missed.has(card.id),due=isNew(card)||isDue(card);
+  if(!card.seen)card.started=Date.now();
+  card.seen=(card.seen||0)+1;
+  if(!ok){card.wrong=(card.wrong||0)+1;card.level=0;card.due=Date.now();run.missed.add(card.id)}
+  else if(!first){card.level=1;card.due=dayStart(1)}
+  else if(due){card.level=card.level||0;card.due=dayStart(STRESS_GAPS[Math.min(card.level,STRESS_GAPS.length-1)]);card.level=Math.min(card.level+1,STRESS_GAPS.length)}
+  saveStress();
+}
+function nextStress(){stressRun.queue.shift();renderStressQuestion()}
 function renderStressQuestion(){
-  const root=$('stressSessionActions');root.innerHTML='';$('stressSessionFeedback').textContent='';$('stressMnemonicView').classList.add('hide');
-  $('stressSessionCounter').textContent=Math.min(stressIndex+1,stressQueue.length)+' / '+stressQueue.length;$('stressSessionProgress').style.width=(stressIndex/stressQueue.length*100)+'%';
-  const card=stressQueue[stressIndex];
-  if(!card){$('stressPrompt').textContent='Тренування завершено!';$('stressSessionCounter').textContent='Готово';$('stressSessionProgress').style.width='100%';root.append(stressButton('Пройти ещё раз',()=>startStress(stressMode)),stressButton('Вернуться к списку',showStressHome,'btn-plain'));return;}
-  if(stressMode==='flash'){
-    $('stressPrompt').textContent=card.word;
-    if(stressRevealed){$('stressPrompt').textContent=card.answer;$('stressMnemonicView').textContent=card.mnemonic||'Подсказка не добавлена';$('stressMnemonicView').classList.remove('hide');root.append(stressButton('Следующее слово',()=>{stressIndex++;stressRevealed=false;renderStressQuestion()}));}
-    else root.append(stressButton('Показать наголос',()=>{stressRevealed=true;renderStressQuestion()}));
-  }else if(stressMode==='quiz'){
-    $('stressPrompt').textContent=card.word;
-    const options=[card.answer,...shuffleArray(stressCards.filter(x=>x.id!==card.id).map(x=>x.answer)).filter((x,i,a)=>a.indexOf(x)===i).slice(0,3)];
-    shuffleArray(options).forEach(option=>{const b=document.createElement('button');b.type='button';b.className='stress-option';b.textContent=option;b.addEventListener('click',()=>{if(stressAnswered)return;stressAnswered=true;const correct=option===card.answer;b.classList.add(correct?'correct':'wrong');[...root.children].filter(x=>x.classList.contains('stress-option')).forEach(x=>x.disabled=true);$('stressSessionFeedback').textContent=correct?'Правильно!': 'Правильный наголос: '+card.answer+(card.mnemonic?' · '+card.mnemonic:'');root.append(stressButton('Дальше',()=>{stressIndex++;stressAnswered=false;renderStressQuestion()}));});root.append(b);});
-  }else{
-    $('stressPrompt').textContent=card.word;stressExpected=card.answer;
-    const input=document.createElement('input');input.className='stress-answer-input';input.placeholder='Например, індУстрія';input.autocomplete='off';input.setAttribute('aria-label','Введи слово с наголосом');root.append(input);
-    const check=stressButton('Проверить',()=>{const actual=input.value.trim().replace(/\s+/g,'').toLocaleLowerCase('uk'),expected=stressExpected.replace(/\s+/g,'').toLocaleLowerCase('uk');if(!actual){$('stressSessionFeedback').textContent='Введи слово с наголосом.';return;}const correct=actual===expected;$('stressSessionFeedback').textContent=correct?'Правильно!':'Правильный наголос: '+stressExpected+(card.mnemonic?' · '+card.mnemonic:'');input.disabled=true;check.classList.add('hide');root.append(stressButton('Дальше',()=>{stressIndex++;renderStressQuestion()}));});root.append(check);input.addEventListener('keydown',e=>{if(e.key==='Enter')check.click()});input.focus();
+  const run=stressRun,root=$('stressSessionActions'),prompt=$('stressPrompt'),hint=$('stressMnemonicView');
+  root.innerHTML='';prompt.innerHTML='';hint.classList.add('hide');$('stressSessionFeedback').textContent='';
+  while(run.queue.length&&!stressById(run.queue[0]))run.queue.shift();
+  $('stressSessionCounter').textContent=run.queue.length?'Осталось: '+run.queue.length:'Готово';
+  $('stressSessionProgress').style.width=(run.total?Math.min(100,run.done/run.total*100):0)+'%';
+  if(!run.queue.length){
+    $('stressSessionProgress').style.width='100%';
+    prompt.append(el('span','stress-done',run.mode==='flash'?'Список просмотрен':'С первого раза: '+run.right+' из '+run.total));
+    const missed=[...run.missed].map(stressById).filter(Boolean);
+    missed.forEach(c=>{const row=el('div','stress-row');row.append(stressWordView(c.answer));root.append(row)});
+    if(run.mode==='today'&&todayPlan().due.length)root.append(stressButton('Повторить ещё порцию',()=>startStress('today')));
+    root.append(stressButton('Вернуться',showStressHome,'btn-plain'));return;
   }
+  const card=stressById(run.queue[0]);
+  const showHint=()=>{if(card.mnemonic){hint.textContent=card.mnemonic;hint.classList.remove('hide')}};
+  const note=()=>{if(card.note)prompt.append(el('small','',card.note))};
+  if(run.mode==='flash'||(run.mode==='today'&&isNew(card)&&!run.introduced.has(card.id))){
+    const view=el('span','stress-big');view.append(stressWordView(card.answer));prompt.append(view);note();showHint();
+    if(run.mode==='today')$('stressSessionFeedback').textContent='Новое слово. Произнеси его вслух.';
+    root.append(stressButton(run.mode==='flash'?'Дальше':'Запомнила',()=>{
+      if(run.mode==='flash'){run.done++;run.queue.shift()}
+      else{run.introduced.add(card.id);run.queue.shift();run.queue.splice(Math.min(2,run.queue.length),0,card.id)}
+      renderStressQuestion();
+    }));return;
+  }
+  if(run.mode==='exam'){renderStressExam(card,prompt,root);return}
+  const letters=el('div','stress-letters'),marks=stressedAt(card.answer);
+  [...card.word].forEach((ch,i)=>{
+    if(!isVowel(ch)){letters.append(el('span','',ch));return}
+    const b=el('button','stress-vowel',ch);b.type='button';b.dataset.i=i;
+    b.onclick=()=>{
+      const ok=marks.includes(i),first=!run.missed.has(card.id);
+      gradeStress(card,ok);
+      letters.querySelectorAll('button').forEach(x=>{x.disabled=true;if(marks.includes(Number(x.dataset.i))){x.classList.add('right');x.textContent=x.textContent.toLocaleUpperCase('uk')}});
+      if(!ok)b.classList.add('wrong');
+      $('stressSessionFeedback').textContent=ok?'Правильно!':'Запомни: '+card.answer+'. Слово ещё вернётся.';
+      showHint();
+      if(ok){run.done++;if(first)run.right++}
+      else{
+        const input=el('input','field');input.value=card.mnemonic||'';input.placeholder='Придумай свою подсказку';input.setAttribute('aria-label','Моя ассоциация');
+        input.oninput=()=>{card.mnemonic=input.value.trim()};input.onchange=saveStress;root.append(input);
+      }
+      root.append(stressButton('Дальше',()=>{
+        saveStress();run.queue.shift();
+        if(!ok)run.queue.splice(Math.min(3,run.queue.length),0,card.id);
+        renderStressQuestion();
+      }));
+    };
+    letters.append(b);
+  });
+  prompt.append(letters);note();
+  $('stressSessionFeedback').textContent='Нажми на ударную букву';
 }
-$('stressFlashMode').addEventListener('click',()=>startStress('flash'));
-$('stressQuizMode').addEventListener('click',()=>startStress('quiz'));
-$('stressTypeMode').addEventListener('click',()=>startStress('type'));
+function renderStressExam(card,prompt,root){
+  const run=stressRun;
+  const wrongVersion=c=>{
+    const marks=stressedAt(c.answer);
+    const others=[...c.word].map((ch,i)=>isVowel(ch)&&!marks.includes(i)?i:-1).filter(i=>i>=0);
+    if(!others.length)return null;
+    const at=shuffleArray(others)[0];
+    return [...c.word].map((ch,i)=>i===at?ch.toLocaleUpperCase('uk'):ch).join('');
+  };
+  const distractors=shuffleArray(stressCards.filter(c=>c.word!==card.word)).map(c=>({card:c,text:wrongVersion(c)})).filter(x=>x.text).slice(0,3);
+  prompt.append(el('span','stress-done','Где ударение отмечено правильно?'));
+  shuffleArray([{card,text:card.answer,ok:true},...distractors]).forEach(option=>{
+    const b=el('button','stress-option',option.text+(option.card.note?' ('+option.card.note+')':''));b.type='button';b.dataset.ok=option.ok?'1':'';
+    b.onclick=()=>{
+      root.querySelectorAll('.stress-option').forEach(x=>{x.disabled=true;if(x.dataset.ok)x.classList.add('correct')});
+      run.done++;
+      if(option.ok){run.right++;$('stressSessionFeedback').textContent='Правильно!'}
+      else{
+        b.classList.add('wrong');gradeStress(card,false);
+        $('stressSessionFeedback').textContent='Верный вариант: '+card.answer+'. Слово «'+option.card.word+'» правильно так: '+option.card.answer+'.';
+      }
+      root.append(stressButton('Дальше',nextStress));
+    };
+    root.append(b);
+  });
+}
+$('stressStart').addEventListener('click',()=>startStress('today'));
+$('stressHard').addEventListener('click',()=>startStress('hard'));
+$('stressExam').addEventListener('click',()=>startStress('exam'));
+$('stressFlash').addEventListener('click',()=>startStress('flash'));
 $('stressSessionBack').addEventListener('click',showStressHome);
 renderLibrary();fillFolderSelect();fillSetSelect();addNewModuleRow();renderStats();
 </script>
@@ -1509,7 +1652,7 @@ if(FIREBASE_CONFIG){
         mine.state.folders.forEach(f=>folderFor(f.id));
         const seen=new Set(s.reviews.map(r=>r.id+r.at));s.reviews.push(...mine.state.reviews.filter(r=>!seen.has(r.id+r.at)));
       }
-      mine.stress.forEach(c=>{const i=out.stress.findIndex(x=>low(x.word)===low(c.word));if(i<0)out.stress.push(c);else if(!firstLink)out.stress[i]=c});
+      mine.stress.forEach(c=>{const i=out.stress.findIndex(x=>x.id===c.id||x.answer===c.answer);if(i<0)out.stress.push(c);else if(!firstLink)out.stress[i]=c});
       return out;
     }
     function apply(data){
