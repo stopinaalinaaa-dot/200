@@ -1444,5 +1444,137 @@ renderLibrary();fillFolderSelect();fillSetSelect();addNewModuleRow();renderStats
 
 
 
+<style>
+.account-btn{flex:none;margin-left:auto}
+@media(max-width:760px){.topbar-inner{display:flex}}
+dialog.account{width:min(360px,calc(100% - 32px));padding:20px;border:1px solid var(--line);border-radius:18px;background:var(--surface);color:var(--ink)}
+dialog.account::backdrop{background:rgba(20,24,50,.45)}
+dialog.account h3{margin:0 0 10px}
+</style>
+<dialog class="account" id="accountDialog">
+  <form id="authForm">
+    <h3>Вход в аккаунт</h3>
+    <div class="field-group"><label class="field-label" for="authEmail">Почта</label><input class="field" id="authEmail" type="email" autocomplete="email" required></div>
+    <div class="field-group"><label class="field-label" for="authPassword">Пароль (минимум 6 символов)</label><input class="field" id="authPassword" type="password" autocomplete="current-password" minlength="6" required></div>
+    <div class="form-actions"><button class="btn btn-primary" type="submit">Войти</button><button class="btn btn-soft" type="button" id="authRegister">Зарегистрироваться</button><button class="btn btn-plain" type="button" id="authReset">Забыли пароль?</button></div>
+  </form>
+  <div id="authProfile" class="hide">
+    <h3>Мой аккаунт</h3><p id="authWho"></p>
+    <div class="form-actions"><button class="btn btn-danger" type="button" id="authLogout">Выйти</button></div>
+  </div>
+  <p class="feedback" id="authMsg" aria-live="polite"></p>
+  <button class="btn btn-plain btn-small" type="button" id="authClose">Закрыть</button>
+</dialog>
+<script type="module">
+const FIREBASE_CONFIG = {apiKey:"AIzaSyCKQFRHKkG7rB6UvFfE-1Oc9p48sAMj-j0",authDomain:"slovar-17c6f.firebaseapp.com",projectId:"slovar-17c6f",storageBucket:"slovar-17c6f.firebasestorage.app",messagingSenderId:"575380879548",appId:"1:575380879548:web:49987684c1c3d2a807b8b9"};
+if(FIREBASE_CONFIG){
+  const base='https://www.gstatic.com/firebasejs/13.4.0/firebase-';
+  const button=document.createElement('button');button.type='button';button.className='btn btn-soft btn-small account-btn';button.textContent='Войти';
+  document.querySelector('.topbar-inner').append(button);
+  button.onclick=()=>$('accountDialog').showModal();
+  $('authClose').onclick=()=>$('accountDialog').close();
+  const msg=text=>$('authMsg').textContent=text;
+  try{
+    const [{initializeApp},A,F]=await Promise.all([import(base+'app.js'),import(base+'auth.js'),import(base+'firestore.js')]);
+    const app=initializeApp(FIREBASE_CONFIG),auth=A.getAuth(app),db=F.getFirestore(app);
+    const META='slovar_sync',copy=x=>JSON.parse(JSON.stringify(x)),low=x=>String(x||'').trim().toLowerCase();
+    let meta={};try{meta=JSON.parse(localStorage.getItem(META))||{}}catch(e){}
+    let user=null,changes=0,timer,running=null,applying=false;
+    const keep=()=>localStorage.setItem(META,JSON.stringify(meta));
+    const local=()=>copy({state,stress:stressCards});
+    const touched=()=>{if(applying)return;changes++;if(meta.uid){meta.dirty=true;keep();clearTimeout(timer);timer=setTimeout(sync,1500)}};
+    const baseSave=save,baseStress=saveStress;
+    save=()=>{baseSave();touched()};
+    saveStress=()=>{baseStress();touched()};
+
+    /* cloud + words from this device; firstLink skips the built-in starter words */
+    function merge(cloud,mine,firstLink){
+      const out=copy(cloud),s=out.state;
+      const isStarter=c=>starter.some(x=>x[0]===c.front&&(!c.example||c.example===x[2]));
+      const folderFor=id=>{const f=mine.state.folders.find(x=>x.id===id);if(!f)return null;let t=s.folders.find(x=>x.id===f.id)||s.folders.find(x=>low(x.name)===low(f.name));if(!t){t={...f};s.folders.push(t)}return t.id};
+      const setFor=set=>{let t=s.sets.find(x=>x.id===set.id)||s.sets.find(x=>low(x.name)===low(set.name));if(!t){t={...set,folderId:folderFor(set.folderId)};s.sets.push(t)}return t};
+      mine.state.sets.forEach(set=>{
+        const cards=mine.state.cards.filter(c=>c.set===set.id&&!(firstLink&&isStarter(c)));
+        if(firstLink&&!cards.length)return;
+        const target=setFor(set);
+        cards.forEach(c=>{
+          const i=s.cards.findIndex(x=>x.id===c.id&&low(x.front)===low(c.front));
+          const same=s.cards.find(x=>x.set===target.id&&low(x.front)===low(c.front)&&low(x.back)===low(c.back));
+          if(!firstLink&&i>=0)s.cards[i]={...c,set:target.id};
+          else if(same){if(!same.example)same.example=c.example}
+          else s.cards.push({...c,set:target.id,id:s.cards.some(x=>x.id===c.id)?makeId('c'):c.id});
+        });
+      });
+      if(!firstLink){
+        mine.state.folders.forEach(f=>folderFor(f.id));
+        const seen=new Set(s.reviews.map(r=>r.id+r.at));s.reviews.push(...mine.state.reviews.filter(r=>!seen.has(r.id+r.at)));
+      }
+      mine.stress.forEach(c=>{const i=out.stress.findIndex(x=>low(x.word)===low(c.word));if(i<0)out.stress.push(c);else if(!firstLink)out.stress[i]=c});
+      return out;
+    }
+    function apply(data){
+      applying=true;
+      state=data.state;for(const key of ['folders','sets','cards','reviews'])state[key]||=[];state.settings||={dailyNew:10,remTime:'19:00'};
+      stressCards=data.stress||[];save();saveStress();applying=false;
+      if(current)current=state.cards.find(c=>c.id===current.id)||null;
+      fillFolderSelect();fillSetSelect();renderStats();updateStressCount();
+      if(!$('libraryScreen').classList.contains('hide'))renderLibrary();
+      else if(!$('moduleDetail').classList.contains('hide'))showModuleDetail();
+      if($('stress').classList.contains('active')&&!$('stressListPanel').classList.contains('hide'))renderStressList();
+    }
+    async function syncOnce(){
+      const uid=user.uid,ref=F.doc(db,'users',uid),before=changes,mine=local();
+      const result=await F.runTransaction(db,async tx=>{
+        const snap=await tx.get(ref),cloud=snap.exists()?snap.data():null;
+        let next=null,write=false,rev=cloud?cloud.rev:0;
+        if(!cloud){next=mine;write=true}
+        else{
+          const data=JSON.parse(cloud.data);
+          if(meta.uid===uid){
+            if(cloud.rev===meta.rev){if(meta.dirty){next=mine;write=true}}
+            else if(meta.dirty){next=merge(data,mine,false);write=true}
+            else next=data;
+          }else if(!meta.uid){next=merge(data,mine,true);write=true}
+          else next=data;
+        }
+        if(write){next.state.reviews=next.state.reviews.slice(-2000);rev++;tx.set(ref,{rev,data:JSON.stringify(next)})}
+        return {next,rev,write};
+      });
+      if(user?.uid!==uid)return;
+      if(changes!==before){
+        if(result.write&&meta.uid===uid&&JSON.stringify(result.next.state.cards)===JSON.stringify(mine.state.cards)){meta.rev=result.rev;keep()}
+        clearTimeout(timer);timer=setTimeout(sync,500);return;
+      }
+      if(result.next&&JSON.stringify(result.next)!==JSON.stringify(mine))apply(result.next);
+      meta={uid,rev:result.rev,dirty:false};keep();msg('Сохранено в облаке.');
+    }
+    function sync(){
+      if(!user)return Promise.resolve();
+      return running||=syncOnce().catch(e=>{console.warn(e);msg('Пока не удалось сохранить в облаке. Проверь интернет.')}).finally(()=>running=null);
+    }
+    A.onAuthStateChanged(auth,u=>{
+      user=u;button.textContent=u?'Аккаунт':'Войти';
+      $('authForm').classList.toggle('hide',!!u);$('authProfile').classList.toggle('hide',!u);
+      $('authWho').textContent=u?u.email:'';
+      if(u){msg('Загружаю слова…');sync()}
+    });
+    addEventListener('online',sync);
+    document.addEventListener('visibilitychange',()=>sync());
+    const errors={'auth/invalid-credential':'Неверная почта или пароль.','auth/email-already-in-use':'Этот адрес уже зарегистрирован. Нажми «Войти».','auth/weak-password':'Пароль должен быть не короче 6 символов.','auth/invalid-email':'Проверь адрес почты.','auth/network-request-failed':'Нет соединения с интернетом.','auth/too-many-requests':'Слишком много попыток. Подожди немного.'};
+    const run=async(action,done)=>{msg('Подожди…');try{await action();if(done)msg(done)}catch(e){msg(errors[e.code]||'Не получилось: '+(e.code||e.message))}};
+    const creds=()=>[auth,$('authEmail').value.trim(),$('authPassword').value];
+    $('authForm').onsubmit=e=>{e.preventDefault();run(()=>A.signInWithEmailAndPassword(...creds()))};
+    $('authRegister').onclick=()=>{if($('authForm').reportValidity())run(()=>A.createUserWithEmailAndPassword(...creds()))};
+    $('authReset').onclick=()=>{if($('authEmail').reportValidity()&&$('authEmail').value)run(()=>A.sendPasswordResetEmail(auth,$('authEmail').value.trim()),'Если такой аккаунт есть, письмо для смены пароля отправлено. Проверь и папку «Спам».')};
+    $('authLogout').onclick=async()=>{
+      await sync();if(meta.dirty)await sync();
+      if(meta.dirty||!meta.uid){msg('Не выхожу, чтобы слова не пропали. Подключи интернет и попробуй ещё раз.');return}
+      await A.signOut(auth);
+      for(const key of [STORE,STRESS_STORE,META])localStorage.removeItem(key);
+      location.reload();
+    };
+  }catch(e){console.warn(e);button.onclick=()=>alert('Вход сейчас не загрузился. Проверь интернет и обнови страницу.')}
+}
+</script>
 </body>
 </html>
