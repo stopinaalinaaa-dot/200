@@ -647,29 +647,6 @@ textarea.field{min-height:170px}
 .g4{background:radial-gradient(circle at 32% 28%,#e3d4ff,#9b6bff 55%,#6a3fd0);clip-path:polygon(50% 4%,100% 92%,0 92%)}
 .crystal-ask{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:14px;border-radius:20px;background:rgba(255,255,255,.97);overflow:auto}
 .crystal-word{font-size:30px;font-weight:800;text-align:center;overflow-wrap:anywhere}
-
-.meta-card{padding:18px 20px;margin-bottom:16px;border-radius:var(--radius-xl);background:linear-gradient(135deg,#5b4de8,#8a5cf0);color:#fff;box-shadow:0 10px 26px rgba(91,77,232,.28)}
-.meta-top{display:flex;align-items:center;gap:14px}
-.meta-lvl{width:54px;height:54px;flex:none;display:grid;place-items:center;border-radius:50%;background:#fff;color:#5b4de8;font-size:22px;font-weight:850}
-.meta-xp{flex:1;min-width:0}.meta-xp b{font-size:14px}
-.meta-bar{height:10px;margin-top:6px;border-radius:99px;background:rgba(255,255,255,.28);overflow:hidden}
-.meta-bar i{display:block;height:100%;background:#ffd45e;border-radius:99px;transition:width .4s}
-.meta-stats{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
-.meta-stats span{padding:6px 11px;border-radius:99px;background:rgba(255,255,255,.18);font-size:13px;font-weight:750}
-.meta-daily{margin-top:12px;font-size:13px}
-.shop{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
-.shop button{padding:12px 6px;border:2px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);font-size:13px;font-weight:700;line-height:1.35}
-.shop button em{display:block;font-style:normal;font-size:22px}
-.shop button small{display:block;color:var(--muted);font-weight:600}
-.pw-bar{display:flex;gap:8px;justify-content:center;margin-top:10px}
-.pw-bar button{min-width:72px;padding:8px 10px;border:2px solid var(--line);border-radius:14px;background:var(--surface);font-size:15px;font-weight:800}
-.pw-bar button.armed{border-color:#ee6b86;background:#ffecef}
-.crystal-goal{height:12px;margin:0 0 10px;border-radius:99px;background:#e6e6ef;overflow:hidden}
-.crystal-goal i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4fa3ff,#9b6bff);transition:width .25s}
-.hearts{font-size:16px;letter-spacing:2px;white-space:nowrap}
-.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,30px);max-width:90%;padding:12px 18px;border-radius:16px;background:#2b2750;color:#fff;font-weight:750;font-size:14px;opacity:0;pointer-events:none;transition:.3s;z-index:99;text-align:center}
-.toast.on{opacity:1;transform:translate(-50%,0)}
-.stars{font-size:38px;text-align:center;letter-spacing:6px}
 @media(prefers-reduced-motion:reduce){.gem,.gem i{transition:none}}
 </style>
 </head>
@@ -802,9 +779,7 @@ textarea.field{min-height:170px}
   <section class="view" id="games">
     <div class="page-heading"><div><p class="eyebrow">ЗАНИМАЙСЯ В ИГРУ</p><h2>Игры</h2><p class="lead">Короткие раунды со словами. Ответы идут в повторение</p></div></div>
     <div id="gameMenu">
-      <div class="meta-card" id="metaCard"></div>
-      <div class="panel"><div class="panel-head"><h3>Магазин бустеров</h3><p>Монеты 💎 копятся за верные ответы</p></div><div class="shop" id="shop"></div></div>
-      <div class="panel" style="margin-top:16px">
+      <div class="panel">
         <div class="field-group"><label class="field-label" for="gameSet">Какие слова</label><select class="field" id="gameSet"></select></div>
         <label class="game-check"><input type="checkbox" id="gameSpeak"> <span>Произносить английские слова вслух</span></label>
         <label class="game-check"><input type="checkbox" id="gameSound"> <span>Звуки в играх</span></label>
@@ -817,7 +792,6 @@ textarea.field{min-height:170px}
         <button class="mode-card" type="button" data-game="minute"><span class="mode-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 3h6"/></svg></span><strong>Минута</strong><small>Сколько слов успеешь за 60 секунд</small></button>
       </div>
     </div>
-    <div class="toast" id="toast"></div>
     <div class="panel hide" id="gameStage">
       <div class="study-topline"><button class="back-btn" type="button" id="gameBack">← Игры</button><span class="pill" id="gameChipA"></span><span class="pill" id="gameChipB"></span></div>
       <div id="gameBody"></div>
@@ -1532,8 +1506,8 @@ const STRESS_VOWELS='аеєиіїоуюя',STRESS_GAPS=[1,3,7,14,30,60,120];
 let stressCards=[];
 try{stressCards=JSON.parse(localStorage.getItem(STRESS_STORE)||'[]');if(!Array.isArray(stressCards))stressCards=[];}catch(e){stressCards=[]}
 let stressEditingId=null,stressRun=null;
-assignParts();
 const PART_SIZE=30;
+assignParts();
 function assignParts(){
   const count={};let top=1,changed=false;
   stressCards.forEach(c=>{if(c.part){count[c.part]=(count[c.part]||0)+1;top=Math.max(top,c.part)}});
@@ -2017,43 +1991,6 @@ function say(text){
   if(!cfg().speak||!('speechSynthesis' in window))return;
   try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=.9;speechSynthesis.speak(u)}catch(e){}
 }
-
-/* ===== Прогресс: уровни, монеты, серия, цель дня, бустеры ===== */
-const DAILY=20;
-const M=()=>{const m=cfg().meta||={};m.xp=m.xp||0;m.coins=m.coins||0;m.streak=m.streak||0;m.done=m.done||0;m.cl=m.cl||1;m.stars=m.stars||{};m.inv=m.inv||{bomb:1,plus:1,heart:1};return m};
-const dk=()=>new Date().toDateString();
-const lvl=xp=>{let l=1,n=60;while(xp>=n){xp-=n;l++;n=60+l*20}return{l,cur:xp,need:n}};
-let toastT=0;
-function toast(t){const e=$g('toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),2600)}
-function rollDay(){const m=M();if(m.today===dk())return;const y=new Date(Date.now()-864e5).toDateString();m.streak=m.last===y?m.streak+1:1;m.last=dk();m.today=dk();m.done=0;m.claimed=false;save()}
-function gain(ok){
-  if(!ok)return;rollDay();const m=M(),b=lvl(m.xp).l;
-  m.xp+=3;m.coins+=m.streak>=3?2:1;m.done++;
-  const a=lvl(m.xp).l;
-  if(a>b){m.coins+=20;toast('🎉 Новый уровень '+a+'! +20 💎')}
-  if(m.done>=DAILY&&!m.claimed){m.claimed=true;m.coins+=30;m.inv.bomb++;toast('🎁 Цель дня выполнена! +30 💎 и 💣')}
-  save();renderMeta();
-}
-const _ra=window.recordAnswer;window.recordAnswer=(id,ok)=>{_ra(id,ok);gain(ok)};
-const ITEMS=[['bomb','💣','Бомба',25],['plus','➕','+5 ходов',30],['heart','❤️','Сердце',40]];
-function renderMeta(){
-  const m=M(),L=lvl(m.xp),c=$g('metaCard');if(!c)return;
-  const done=m.today===dk()?m.done:0,got=m.today===dk()&&m.claimed;
-  c.innerHTML='';
-  const top=mk('div','meta-top'),xp=mk('div','meta-xp');
-  xp.append(mk('b','','Уровень '+L.l+' · '+L.cur+'/'+L.need+' опыта'));
-  const bar=mk('div','meta-bar'),f=mk('i');f.style.width=L.cur/L.need*100+'%';bar.append(f);xp.append(bar);
-  top.append(mk('div','meta-lvl',L.l),xp);
-  const st=mk('div','meta-stats');
-  [ '🔥 Серия: '+m.streak+' дн.','💎 '+m.coins,'🏆 Кристаллы: ур. '+m.cl,'💣'+m.inv.bomb+'  ➕'+m.inv.plus+'  ❤️'+m.inv.heart].forEach(t=>st.append(mk('span','',t)));
-  c.append(top,st,mk('div','meta-daily',got?'✅ Цель дня выполнена!':'🎯 Цель дня: '+Math.min(done,DAILY)+'/'+DAILY+' верных ответов → сундук 🎁 (+30 💎 и бомба)'));
-  const sh=$g('shop');sh.innerHTML='';
-  ITEMS.forEach(([k,ic,nm,pr])=>{
-    const b=mk('button','');b.type='button';b.append(mk('em','',ic),document.createTextNode(nm),mk('small','','💎 '+pr+' · есть '+m.inv[k]));
-    b.onclick=()=>{if(m.coins<pr){toast('Не хватает монет 💎');return}m.coins-=pr;m.inv[k]++;save();beep(true);renderMeta()};
-    sh.append(b);
-  });
-}
 /* слова */
 const pool=()=>{const set=$g('gameSet').value;return state.cards.filter(c=>c.front&&c.back&&(set==='all'||c.set===set))};
 function pick(cards,skip=[]){
@@ -2076,7 +2013,7 @@ const stop=()=>{run++;timers.forEach(clearInterval);timers=[];cancelAnimationFra
 const chips=(a,b)=>{$g('gameChipA').textContent=a||'';$g('gameChipB').textContent=b||'';$g('gameChipA').classList.toggle('hide',!a);$g('gameChipB').classList.toggle('hide',!b)};
 function body(){const b=$g('gameBody');b.innerHTML='';return b}
 function showMenu(){
-  stop();renderMeta();$g('gameMenu').classList.remove('hide');$g('gameStage').classList.add('hide');
+  stop();$g('gameMenu').classList.remove('hide');$g('gameStage').classList.add('hide');
 }
 function open(kind){
   const cards=pool();
@@ -2207,16 +2144,14 @@ function minute(cards){
 }
 /* ===== Кристаллы ===== */
 function crystals(cards){
-  const r=++run,N=7,TYPES=5,NEED=12,mt=M(),LV=mt.cl,target=300+(LV-1)*140;
-  let moves=20+Math.min(10,Math.floor(LV/3)),score=0,energy=0,busy=true,sel=null,combo=1,asked=0,hearts=3,dead=false,armed=false;const missed=[],last=[];
+  const r=++run,N=7,TYPES=5,NEED=12;
+  let moves=20,score=0,energy=0,busy=true,sel=null,combo=1,asked=0;const missed=[],last=[];
   const b=body();
   const hud=mk('div','crystal-hud'),bar=mk('div','crystal-energy'),fill=mk('i');bar.append(fill);
-  const hr=mk('span','hearts'),goal=mk('div','crystal-goal'),gf=mk('i');goal.append(gf);
-  hud.append(mk('span','','До вопроса'),bar,hr);
-  const pw=mk('div','pw-bar'),bBomb=mk('button',''),bPlus=mk('button',''),bHeart=mk('button','');[bBomb,bPlus,bHeart].forEach(x=>x.type='button');pw.append(bBomb,bPlus,bHeart);
+  hud.append(mk('span','','До вопроса'),bar);
   const wrap=mk('div','crystal-wrap'),board=mk('div','crystal-board');wrap.append(board);
   const overlay=mk('div','crystal-ask hide');wrap.append(overlay);
-  b.append(mk('div','game-hint','Уровень '+LV+' · набери '+target+' очков. Ошибка в вопросе = минус ❤️'),goal,hud,wrap,pw,mk('p','game-hint','Меняй соседние кристаллы. Три в ряд взрываются. Верный ответ даёт +3 хода, взрыв ряда и шанс на подарок.'));
+  b.append(hud,wrap,mk('p','game-hint','Меняй соседние кристаллы местами. Три в ряд взрываются. Собранные кристаллы дают вопросы, а верные ответы бонусы.'));
   const size=Math.floor(Math.min(wrap.clientWidth||320,420)/N),px=n=>n*size+'px';
   board.style.width=board.style.height=px(N);
   const grid=Array.from({length:N},()=>Array(N).fill(null));
@@ -2263,8 +2198,7 @@ function crystals(cards){
     }while(!findMove());
     for(let y=0;y<N;y++)for(let x=0;x<N;x++)grid[y][x]=gem(grid[y][x].t,y,x);
   };
-  const hudUpdate=()=>{chips('Ходы '+moves,'Счёт '+score+'/'+target);fill.style.width=Math.min(100,energy/NEED*100)+'%';gf.style.width=Math.min(100,score/target*100)+'%';hr.textContent='❤️'.repeat(hearts)+'🤍'.repeat(3-hearts);
-    bBomb.textContent='💣 '+mt.inv.bomb;bPlus.textContent='➕5 · '+mt.inv.plus;bHeart.textContent='❤️+ '+mt.inv.heart;bBomb.classList.toggle('armed',armed)};
+  const hudUpdate=()=>{chips('Ходы '+moves,'Счёт '+score);fill.style.width=Math.min(100,energy/NEED*100)+'%'};
   const clearSet=async set=>{
     if(!set.size)return;
     set.forEach(g=>g.el.classList.add('pop'));beep(true);
@@ -2299,10 +2233,7 @@ function crystals(cards){
     const box=mk('div','');overlay.append(box);
     ask(card,cards,box,(ok,row)=>{
       recordAnswer(card.id,ok);
-      let gift='';
-      if(ok&&Math.random()<.4){const k=['bomb','plus','heart'][Math.floor(Math.random()*3)];mt.inv[k]++;gift=' 🎁 Подарок: '+({bomb:'💣',plus:'➕',heart:'❤️'})[k];save()}
-      if(!ok){hearts--;if(hearts<=0)dead=true;hudUpdate()}
-      const info=mk('p','game-line',ok?'Верно! +3 хода и взрыв ряда.'+gift:card.front+' значит '+card.back+(dead?'':' · минус ❤️'));
+      const info=mk('p','game-line',ok?'Верно! +3 хода и взрыв ряда':card.front+' значит '+card.back);
       if(!ok)missed.push(card);
       const go=mk('button','btn btn-primary',ok?'Играть':'Дальше');
       overlay.append(info,go);
@@ -2319,18 +2250,12 @@ function crystals(cards){
   });
   const afterMove=async()=>{
     await settle();if(r!==run)return;
-    while(energy>=NEED&&r===run&&!dead)await question();
+    while(energy>=NEED&&r===run)await question();
     if(r!==run)return;
-    if(dead||moves<=0||score>=target){
-      const win=score>=target,rec=best('crystals',score);
+    if(moves<=0){
+      const rec=best('crystals',score);
       await sleep(300);if(r!==run)return;
-      if(win){
-        const st=1+(moves>=4?1:0)+(hearts>=3&&moves>=8?1:0),bonus=20+st*10;
-        mt.coins+=bonus;mt.xp+=15;mt.stars[LV]=Math.max(mt.stars[LV]||0,st);mt.cl=LV+1;save();renderMeta();
-        finish('Уровень '+LV+' пройден!',['Счёт '+score+(rec?' · новый рекорд!':''),'Награда: +'+bonus+' 💎 и +15 опыта','Дальше: уровень '+(LV+1)+', цель '+(300+LV*140)],missed,()=>open('crystals'));
-        const b=$g('gameBody');b.prepend(mk('div','stars','⭐'.repeat(st)+'☆'.repeat(3-st)));
-      }else finish(dead?'Сердца закончились 💔':'Ходы закончились',['Счёт '+score+' из '+target+'. Попробуй ещё раз, уровень не потерян','Вопросов было '+asked],missed,()=>open('crystals'));
-      return;
+      finish('Ходы закончились',['Счёт '+score+(rec?'. Новый рекорд!':'. Рекорд '+cfg().best.crystals+'.'),'Вопросов было '+asked],missed,()=>open('crystals'));return;
     }
     busy=false;
   };
@@ -2346,13 +2271,7 @@ function crystals(cards){
   const cellAt=e=>{const rect=board.getBoundingClientRect();return {r:Math.floor((e.clientY-rect.top)/size),c:Math.floor((e.clientX-rect.left)/size)}};
   const inside=p=>p.r>=0&&p.c>=0&&p.r<N&&p.c<N;
   board.addEventListener('pointerdown',e=>{if(busy)return;const p=cellAt(e);if(inside(p))down={p,x:e.clientX,y:e.clientY}});
-  board.addEventListener('pointerup',async e=>{
-    if(armed&&!busy){
-      const p=cellAt(e);down=null;if(!inside(p))return;
-      armed=false;mt.inv.bomb--;save();busy=true;const set=new Set();
-      for(let y=p.r-1;y<=p.r+1;y++)for(let x=p.c-1;x<=p.c+1;x++)if(inside({r:y,c:x})&&grid[y][x])set.add(grid[y][x]);
-      hudUpdate();await clearSet(set);await afterMove();return;
-    }
+  board.addEventListener('pointerup',e=>{
     if(busy||!down)return;const p0=down.p,dx=e.clientX-down.x,dy=e.clientY-down.y;down=null;
     let target=null;
     if(Math.max(Math.abs(dx),Math.abs(dy))>size*.3)target=Math.abs(dx)>Math.abs(dy)?{r:p0.r,c:p0.c+Math.sign(dx)}:{r:p0.r+Math.sign(dy),c:p0.c};
@@ -2366,15 +2285,11 @@ function crystals(cards){
     if(target&&inside(target))tryMove(p0,target);
   });
   board.addEventListener('pointercancel',()=>{down=null});
-  bBomb.onclick=()=>{if(busy)return;if(mt.inv.bomb<1)return toast('Бомб нет. Купи в магазине или получи подарок');armed=!armed;hudUpdate();if(armed)toast('Коснись кристалла: взорвётся область 3×3')};
-  bPlus.onclick=()=>{if(busy)return;if(mt.inv.plus<1)return toast('Нет бустера ➕');mt.inv.plus--;moves+=5;save();hudUpdate()};
-  bHeart.onclick=()=>{if(busy)return;if(mt.inv.heart<1)return toast('Нет бустера ❤️');if(hearts>=3)return toast('Сердца и так полные');mt.inv.heart--;hearts++;save();hudUpdate()};
   fillBoard();hudUpdate();busy=false;
   crystals.api={grid,findMove,tryMove:(a,c)=>tryMove(a,c),isBusy:()=>busy,state:()=>({moves,score,energy,asked})};
 }
 /* ===== меню ===== */
 function setup(){
-  rollDay();renderMeta();
   const sel=$g('gameSet');sel.innerHTML='';
   sel.append(new Option('Все слова','all'));
   state.sets.forEach(s=>sel.append(new Option(s.name+' ('+state.cards.filter(c=>c.set===s.id).length+')',s.id)));
