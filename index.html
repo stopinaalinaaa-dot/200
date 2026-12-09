@@ -2220,13 +2220,13 @@ function crystals(cards){
   b.append(mk('div','game-hearts',hearts(3)));
   b.append(mk('p','game-line','Начнёшь с уровня '+cp+'. Лучший уровень '+unlocked));
   const rules=mk('div','game-rules');
-  ['Выполни задание уровня. Нужно собрать кристаллы нужного цвета и набрать очки','Задание видно над полем','Каждые 24 собранных кристалла дают вопрос со словом','Верный ответ даёт 3 хода и взрывает ряд','Ошибка отнимает 1 ход','Если задание не выполнено, ты теряешь сердце','Каждый пятый уровень дарит сердце'].forEach(t=>rules.append(mk('p','',t)));
+  ['Выполни задание уровня. Нужно собрать кристаллы нужного цвета и набрать очки','Задание видно над полем','Каждые 15 собранных кристалла дают вопрос со словом','Верный ответ даёт 3 хода и взрывает ряд','Ошибка отнимает 1 ход','Если задание не выполнено, ты теряешь сердце','Каждый пятый уровень дарит сердце'].forEach(t=>rules.append(mk('p','',t)));
   b.append(rules);
   const go=mk('button','btn btn-primary','Начать уровень '+cp);go.onclick=()=>level(cp,3,cards);
   const row=mk('div','game-actions');row.append(go);b.append(row);
 }
 function level(lvl,heartsLeft,cards){
-  const r=++run,N=7,NEED=24,goal=900+250*(lvl-1);
+  const r=++run,N=7,NEED=15,goal=900+250*(lvl-1);
   const COLORS=['красных','синих','зелёных','оранжевых','фиолетовых'];
   const qn=lvl<3?1:lvl<7?2:3,qamt=Math.min(40,12+4*lvl);
   const quest=shuffleArray([0,1,2,3,4]).slice(0,qn).map(t=>({t,need:qamt,have:0}));
