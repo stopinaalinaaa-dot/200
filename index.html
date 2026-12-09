@@ -646,6 +646,11 @@ textarea.field{min-height:170px}
 .goal-bar{position:relative;height:26px;margin-bottom:8px;border-radius:99px;background:#d9d3f7;overflow:hidden}
 .goal-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#a58bff,#e0b3ff);transition:width .4s}
 .goal-bar span{position:absolute;inset:0;display:grid;place-items:center;font-size:13px;font-weight:800;color:#1d1252}
+.quest-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.quest{display:flex;align-items:center;gap:6px;padding:4px 12px 4px 6px;border-radius:99px;background:var(--green-soft);font-size:14px}
+.quest svg{width:28px;height:28px}
+.quest.done{background:#dff6e5;color:#26723b}
+.quest.done b::after{content:" ✓"}
 .crystal-hud{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:10px}
 .crystal-energy{flex:1;height:10px;border-radius:99px;background:#e6e6ef;overflow:hidden}
 .crystal-energy i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffad45,#ee6b86);transition:width .25s}
@@ -2215,21 +2220,26 @@ function crystals(cards){
   b.append(mk('div','game-hearts',hearts(3)));
   b.append(mk('p','game-line','Начнёшь с уровня '+cp+'. Лучший уровень '+unlocked));
   const rules=mk('div','game-rules');
-  ['Набери очки до цели, пока есть ходы','Каждые 12 кристаллов дают вопрос со словом','Верный ответ даёт 3 хода и взрывает ряд','Ошибка отнимает 1 ход','Если очков не хватило, теряешь сердце','Каждый пятый уровень дарит сердце'].forEach(t=>rules.append(mk('p','',t)));
+  ['Выполни задание уровня. Нужно собрать кристаллы нужного цвета и набрать очки','Задание видно над полем','Каждые 24 собранных кристалла дают вопрос со словом','Верный ответ даёт 3 хода и взрывает ряд','Ошибка отнимает 1 ход','Если задание не выполнено, ты теряешь сердце','Каждый пятый уровень дарит сердце'].forEach(t=>rules.append(mk('p','',t)));
   b.append(rules);
   const go=mk('button','btn btn-primary','Начать уровень '+cp);go.onclick=()=>level(cp,3,cards);
   const row=mk('div','game-actions');row.append(go);b.append(row);
 }
 function level(lvl,heartsLeft,cards){
-  const r=++run,N=7,NEED=12,goal=350+120*(lvl-1);
-  let moves=Math.max(14,20-Math.floor((lvl-1)/3)),score=0,energy=0,busy=true,sel=null,combo=1,asked=0,hintT=0;const missed=[],last=[];
+  const r=++run,N=7,NEED=24,goal=900+250*(lvl-1);
+  const COLORS=['красных','синих','зелёных','оранжевых','фиолетовых'];
+  const qn=lvl<3?1:lvl<7?2:3,qamt=Math.min(40,12+4*lvl);
+  const quest=shuffleArray([0,1,2,3,4]).slice(0,qn).map(t=>({t,need:qamt,have:0}));
+  const allDone=()=>quest.every(q=>q.have>=q.need);
+  let moves=Math.max(10,15-Math.floor((lvl-1)/2)),score=0,energy=0,busy=true,sel=null,combo=1,asked=0,hintT=0;const missed=[],last=[];
   const b=body();
   const top=mk('div','crystal-top'),lv=mk('span','','Уровень '+lvl),hr=mk('span','hearts',hearts(heartsLeft));top.append(lv,hr);
   const gbar=mk('div','goal-bar'),gfill=mk('i'),gtxt=mk('span');gbar.append(gfill,gtxt);
   const hud=mk('div','crystal-hud'),bar=mk('div','crystal-energy'),fill=mk('i');bar.append(fill);hud.append(mk('span','','До вопроса'),bar);
   const wrap=mk('div','crystal-wrap'),board=mk('div','crystal-board');wrap.append(board);
   const overlay=mk('div','crystal-ask hide');wrap.append(overlay);
-  b.append(top,gbar,hud,wrap);
+  const qrow=mk('div','quest-row'),qEls=quest.map(q=>{const e=mk('span','quest');e.innerHTML=`<svg viewBox="0 0 100 100"><use href="#gem-${q.t}"/></svg>`;const t=mk('b');e.append(t);qrow.append(e);return t});
+  b.append(top,gbar,qrow,hud,wrap);
   const size=Math.floor(Math.min(wrap.clientWidth||320,430)/N),px=n=>n*size+'px';
   board.style.width=board.style.height=px(N);
   const grid=Array.from({length:N},()=>Array(N).fill(null)),rnd=()=>Math.floor(Math.random()*GEMS.length);
@@ -2287,17 +2297,19 @@ function level(lvl,heartsLeft,cards){
   const hudUpdate=()=>{
     chips('Ходы '+moves,'');$g('gameChipB').classList.add('hide');
     fill.style.width=Math.min(100,energy/NEED*100)+'%';
-    gfill.style.width=Math.min(100,score/goal*100)+'%';gtxt.textContent=score+' из '+goal;
+    gfill.style.width=Math.min(100,score/goal*100)+'%';gtxt.textContent='Очки '+score+' из '+goal;
+    quest.forEach((q,i)=>{qEls[i].textContent=q.have+' из '+q.need;qEls[i].parentNode.classList.toggle('done',q.have>=q.need)});
   };
   const clearHint=()=>{clearTimeout(hintT);board.querySelectorAll('.hint').forEach(e=>e.classList.remove('hint'))};
   const scheduleHint=()=>{clearHint();hintT=setTimeout(()=>{const m=findMove();if(m&&r===run&&!busy)m.forEach(p=>grid[p.r][p.c].el.classList.add('hint'))},7000)};
-  const clearSet=async set=>{
+  const clearSet=async (set,en=true)=>{
     if(!set.size)return;
     set.forEach(g=>{g.el.classList.add('pop');burst(g)});beep(true);
     if(set.size>=5)floatText('Отлично!');
     await sleep(200);if(r!==run)return;
     set.forEach(g=>{g.el.remove();if(grid[g.r]&&grid[g.r][g.c]===g)grid[g.r][g.c]=null});
-    score+=10*set.size*combo;energy+=set.size;hudUpdate();
+    set.forEach(g=>{const q=quest.find(x=>x.t===g.t);if(q)q.have=Math.min(q.need,q.have+1)});
+    score+=10*set.size*combo;if(en&&combo===1)energy+=set.size;hudUpdate();
     for(let x=0;x<N;x++){
       const col=[];for(let y=N-1;y>=0;y--)if(grid[y][x])col.push(grid[y][x]);
       const miss=N-col.length;
@@ -2336,14 +2348,14 @@ function level(lvl,heartsLeft,cards){
         if(ok){
           moves+=3;hudUpdate();floatText('+3 хода');
           const row=Math.floor(Math.random()*N),set=new Set();for(let x=0;x<N;x++)if(grid[row][x])set.add(grid[row][x]);
-          await clearSet(set);await settle();
+          await clearSet(set,false);await settle();
         }
         resolve();
       };
     });
   });
   const win=async()=>{
-    const stars=moves>=8?3:moves>=4?2:1,next=lvl+1;
+    const stars=moves>=6?3:moves>=3?2:1,next=lvl+1;
     const bst=cfg().best||(cfg().best={});bst.crystalsLevel=Math.max(bst.crystalsLevel||1,next);save();
     const gift=lvl%5===0&&heartsLeft<5,h2=gift?heartsLeft+1:heartsLeft;
     await sleep(500);if(r!==run)return;
@@ -2353,7 +2365,8 @@ function level(lvl,heartsLeft,cards){
   };
   const lose=async()=>{
     const h2=heartsLeft-1;await sleep(400);if(r!==run)return;
-    if(h2>0)result('Очков не хватило',['Нужно было '+goal+', у тебя '+score,'Осталось сердец '+h2+'  '+hearts(h2)],missed,[['Ещё раз этот уровень',()=>level(lvl,h2,cards),true],['В меню',showMenu]]);
+    const need=[];if(score<goal)need.push('Нужно было '+goal+' очков, у тебя '+score);quest.filter(q=>q.have<q.need).forEach(q=>need.push('Нужно было ещё '+(q.need-q.have)+' '+COLORS[q.t]+' кристаллов'));
+    if(h2>0)result('Уровень не пройден',[...need,'Осталось сердец '+h2+'  '+hearts(h2)],missed,[['Ещё раз этот уровень',()=>level(lvl,h2,cards),true],['В меню',showMenu]]);
     else{
       const u=(cfg().best||{}).crystalsLevel||1,cp2=Math.floor((u-1)/5)*5+1;
       result('Сердца закончились',['Ты дошла до уровня '+lvl,'Лучший уровень '+u,'Новый забег начнётся с уровня '+cp2],missed,[['Новый забег',()=>crystals(cards),true],['В меню',showMenu]]);
@@ -2363,7 +2376,7 @@ function level(lvl,heartsLeft,cards){
     await settle();if(r!==run)return;
     while(energy>=NEED&&r===run)await question();
     if(r!==run)return;
-    if(score>=goal)return win();
+    if(score>=goal&&allDone())return win();
     if(moves<=0)return lose();
     busy=false;scheduleHint();
   };
@@ -2394,7 +2407,7 @@ function level(lvl,heartsLeft,cards){
   board.addEventListener('pointercancel',()=>{down=null});
   fillBoard();hudUpdate();busy=false;scheduleHint();
   if(lvl>1||heartsLeft<3)floatText('Уровень '+lvl);
-  crystals.api={grid,findMove,tryMove:(a,c)=>tryMove(a,c),isBusy:()=>busy,state:()=>({moves,score,energy,asked,lvl,goal,hearts:heartsLeft})};
+  crystals.api={grid,findMove,tryMove:(a,c)=>tryMove(a,c),isBusy:()=>busy,state:()=>({moves,score,energy,asked,lvl,goal,hearts:heartsLeft,quest:quest.map(q=>[q.t,q.have,q.need])})};
 }
 /* ===== меню ===== */
 function setup(){
