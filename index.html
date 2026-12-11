@@ -617,13 +617,19 @@ textarea.field{min-height:170px}
 .pairs-col{display:grid;gap:8px;align-content:start}
 .pair-tile{min-height:58px;padding:8px;border:2px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);font-size:16px;font-weight:700;overflow-wrap:anywhere;touch-action:manipulation}
 .pair-tile.sel{border-color:var(--green);background:var(--green-soft)}
-.pair-tile.bad{border-color:#e8879a;background:#ffecef;animation:shake .3s}
-.pair-tile.done{border-color:#9ed2aa;background:#effaf1;color:#26723b;opacity:.45}
+.pair-tile.bad{border-color:#c93540;background:#e5484d;color:#fff;animation:shake .3s}
+.pair-tile.done{border-color:#1f9d47;background:#2fb457;color:#fff;opacity:.55}
 @keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 .quiz-options{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .quiz-option{min-height:64px;padding:8px;border:2px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);font-size:16px;font-weight:700;overflow-wrap:anywhere;touch-action:manipulation}
-.quiz-option.correct{border-color:#9ed2aa;background:#effaf1;color:#26723b}
-.quiz-option.wrong{border-color:#e8879a;background:#ffecef;color:#b33e59}
+.quiz-option.correct{border-color:#1f9d47;background:#2fb457;color:#fff}
+.quiz-option.wrong{border-color:#c93540;background:#e5484d;color:#fff;animation:shake .3s}
+.quiz-option.correct:disabled,.quiz-option.wrong:disabled{opacity:1!important;filter:none!important}
+.quiz-options.answered .quiz-option:disabled:not(.correct):not(.wrong){opacity:.35!important}
+.answer-banner{margin-top:10px;padding:12px;border-radius:16px;text-align:center;font-size:22px;font-weight:900;color:#fff;animation:pop .25s}
+.answer-banner.ok{background:#2fb457}
+.answer-banner.bad{background:#e5484d}
+@keyframes pop{from{transform:scale(.85);opacity:0}}
 .fall-field{position:relative;height:250px;overflow:hidden;border-radius:22px;background:linear-gradient(#f3f1ff,#e7e4ff)}
 .fall-word{position:absolute;left:50%;top:0;transform:translateX(-50%);max-width:92%;padding:10px 20px;border-radius:16px;background:var(--surface);box-shadow:0 6px 16px rgba(80,70,200,.18);font-size:24px;font-weight:800;text-align:center;overflow-wrap:anywhere}
 .fall-word.ok{background:#effaf1;color:#26723b}
@@ -864,16 +870,20 @@ box-shadow:inset 0 0 0 2px rgba(255,255,255,.09),0 12px 30px rgba(40,20,120,.35)
     <div class="page-heading"><div><p class="eyebrow">ПІДГОТОВКА ДО НМТ</p><h2>Українські наголоси</h2><p class="lead">Понемногу каждый день: вспомнить, нажать на букву, повторить вовремя</p></div><span class="count-chip" id="stressCount">0 слов</span></div>
     <div id="stressHome">
       <div class="panel">
-        <div class="panel-head"><div><h3>Какие слова учить</h3><p>Выбери одну или несколько частей</p></div></div>
+        <div class="panel-head"><div><h3>По расписанию</h3><p id="stressToday"></p></div></div>
+        <button class="btn btn-primary stress-wide" type="button" id="stressStart">Учить сегодня</button>
+        <p class="field-hint">Сайт сам выбирает слова на сегодня из всех твоих слов. Новое слово повторяется три раза в первый день, потом через день, через три дня и так дальше.</p>
+        <div class="field-group"><label class="field-label" for="stressPerDay">Новых слов в день</label><select class="field" id="stressPerDay"><option>0</option><option>3</option><option>5</option><option>8</option><option>10</option><option>15</option><option>20</option></select></div>
+        <div class="field-group"><label class="field-label" for="stressMode">Как часто повторять</label><select class="field" id="stressMode"><option value="dense">Часто в начале (рекомендую)</option><option value="normal">Реже, как раньше</option></select></div>
+      </div>
+      <div class="panel" style="margin-top:16px">
+        <div class="panel-head"><div><h3>Повторить самой</h3><p>Выбери одну или несколько частей, или все слова сразу</p></div></div>
         <div class="part-chips" id="stressParts" role="group" aria-label="Части"></div>
         <p class="field-hint" id="stressPartsHint"></p>
-        <div class="panel-head" style="margin-top:18px"><div><h3>Сегодня</h3><p id="stressToday"></p></div></div>
-        <button class="btn btn-primary stress-wide" type="button" id="stressStart">Учить сегодня</button>
+        <button class="btn btn-primary stress-wide" type="button" id="stressMore">Марафон</button>
         <button class="btn btn-soft stress-wide" type="button" id="stressFlash">Карточки</button>
-        <button class="btn btn-soft stress-wide" type="button" id="stressMore">Марафон</button>
-        <p class="field-hint">«Учить сегодня» идёт по плану на день. «Марафон» без лимита, можно учить сколько хочется.</p>
+        <p class="field-hint">Марафон идёт по выбранным частям без лимита, можно учить сколько хочется. Эти повторения тоже считаются в расписании.</p>
         <div class="form-actions"><button class="btn btn-soft" type="button" id="stressHard">Сложные слова</button><button class="btn btn-soft" type="button" id="stressExam">Тест из 10 слов</button></div>
-        <div class="field-group"><label class="field-label" for="stressPerDay">Новых слов в день</label><select class="field" id="stressPerDay"><option>0</option><option>3</option><option>5</option><option>8</option><option>10</option><option>15</option></select></div>
       </div>
     </div>
     <div class="panel" id="stressListPanel">
@@ -1552,13 +1562,17 @@ const stressPool=()=>{const sel=stressSelection();return sel.length?stressCards.
 const stressPartList=()=>{const m=new Map();stressCards.forEach(c=>m.set(c.part,(m.get(c.part)||0)+1));return [...m].sort((a,b)=>a[0]-b[0])};
 const perDay=()=>Number(state.settings.stressNew??5);
 const isNew=c=>!c.seen;
-const isDue=c=>c.seen&&(c.due||0)<dayStart(1);
+const isDue=c=>c.seen&&(c.due||0)<dayStart(1)&&(c.readyAt||0)<=Date.now();
+const isWaiting=c=>c.seen&&(c.due||0)<dayStart(1)&&(c.readyAt||0)>Date.now();
+const DENSE_GAPS=[1,2,4,7,14,30,60,120];
+const denseOn=()=>(state.settings.stressMode||'dense')==='dense';
+const isLearning=c=>c.learn!==undefined&&c.learn<3;
 const isHard=c=>c.wrong>0&&(c.level||0)<4;
 function todayPlan(){
-  const pool=stressPool();
-  const due=pool.filter(isDue).sort((a,b)=>a.due-b.due);
+  const pool=stressCards;
+  const due=pool.filter(isDue).sort((a,b)=>(a.level||0)-(b.level||0)||a.due-b.due);
   const started=pool.filter(c=>c.started>=dayStart()).length;
-  return {due,fresh:pool.filter(isNew).slice(0,Math.max(0,perDay()-started))};
+  return {due,waiting:pool.filter(isWaiting),fresh:pool.filter(isNew).slice(0,Math.max(0,perDay()-started))};
 }
 const stressPlain=t=>t.replace(/\([^)]*\)/g,'').replace(/\u0301/g,'').trim().toLocaleLowerCase('uk');
 const stressSplit=line=>line.split(/\s+[-–—]\s+|\s*[|;\t]\s*/);
@@ -1615,9 +1629,10 @@ function updateStressCount(){
   const n=stressPool().length;$('stressCount').textContent=n+' '+(n%10===1&&n%100!==11?'слово':n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?'слова':'слов');
   const plan=todayPlan();
   $('stressMore').disabled=!n;
-  $('stressToday').textContent=!n?'Сначала добавь слова или импортируй список ниже':plan.due.length+plan.fresh.length?'Повторить: '+plan.due.length+' · новых: '+plan.fresh.length:'На сегодня всё сделано';
+  const wait=plan.waiting.length;
+  $('stressToday').textContent=!stressCards.length?'Сначала добавь слова или импортируй список ниже':plan.due.length+plan.fresh.length?'Повторить: '+plan.due.length+' · новых: '+plan.fresh.length+(wait?' · позже сегодня: '+wait:''):wait?'Сейчас всё сделано. Через пару часов повтори ещё '+wait+' сл.':'На сегодня всё сделано';
   $('stressStart').disabled=!(plan.due.length+plan.fresh.length);
-  $('stressPerDay').value=String(perDay());
+  $('stressPerDay').value=String(perDay());$('stressMode').value=state.settings.stressMode||'dense';
 }
 const stressStage=c=>isNew(c)?'new':c.level>=4?'strong':'start';
 const stressDayKey=t=>{const d=new Date(t);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
@@ -1708,6 +1723,7 @@ $('stressSort').addEventListener('change',()=>{state.settings.stressSort=$('stre
 $('stressRestore').addEventListener('click',()=>{
   stressCards.push(...lostWords());saveStress();localStorage.removeItem(STRESS_BACKUP);renderStressList();
 });
+$('stressMode').addEventListener('change',()=>{state.settings.stressMode=$('stressMode').value;save();updateStressCount()});
 $('stressPerDay').addEventListener('change',()=>{state.settings.stressNew=Number($('stressPerDay').value);save();updateStressCount()});
 
 function showStressHome(){
@@ -1727,21 +1743,28 @@ function startStress(mode){
   else cards=shuffleArray(stressPool());
   if(mode==='exam'&&stressCards.length<4){alert('Для теста нужно хотя бы 4 слова.');return;}
   if(!cards.length){alert(mode==='hard'?'Сложных слов пока нет.':'Здесь пока нет слов.');return;}
-  stressRun={mode,queue:cards.map(c=>c.id),total:cards.length,done:0,right:0,missed:new Set(),introduced:new Set()};
+  stressRun={mode,queue:cards.map(c=>c.id),total:cards.length,done:0,right:0,missed:new Set(),introduced:new Set(),counted:new Set()};
   $('stressHome').classList.add('hide');$('stressListPanel').classList.add('hide');$('stressSessionPanel').classList.remove('hide');
   renderStressQuestion();window.scrollTo(0,0);
 }
 const stressButton=(label,fn,kind='btn-primary')=>{const b=el('button','btn '+kind,label);b.type='button';b.onclick=fn;return b};
 /* первый ответ в занятии решает, когда слово вернётся */
 function gradeStress(card,ok){
-  const run=stressRun,first=!run.missed.has(card.id),due=isNew(card)||isDue(card);
-  if(!card.seen)card.started=Date.now();
+  const run=stressRun,first=!run.missed.has(card.id),due=isNew(card)||isDue(card),dense=denseOn();let again=false;
+  if(!card.seen){card.started=Date.now();if(dense)card.learn=0}
   card.seen=(card.seen||0)+1;
   logStress(ok);
-  if(!ok){card.wrong=(card.wrong||0)+1;card.level=0;card.due=Date.now();run.missed.add(card.id)}
+  if(!ok){card.wrong=(card.wrong||0)+1;card.level=0;card.due=Date.now();card.readyAt=0;if(dense)card.learn=0;run.missed.add(card.id)}
+  else if(dense&&isLearning(card)){
+    card.learn++;
+    if(card.learn>=3){card.level=Math.max(card.level||0,1);card.due=dayStart(1);card.readyAt=0}
+    else if(card.learn===1){card.due=Date.now();card.readyAt=0;again=true}
+    else{card.due=Date.now();card.readyAt=Date.now()+2*3600*1000}
+  }
   else if(!first){card.level=1;card.due=dayStart(1)}
-  else if(due){card.level=card.level||0;card.due=dayStart(STRESS_GAPS[Math.min(card.level,STRESS_GAPS.length-1)]);card.level=Math.min(card.level+1,STRESS_GAPS.length)}
+  else if(due){const gaps=dense?DENSE_GAPS:STRESS_GAPS;card.level=card.level||0;card.due=dayStart(gaps[Math.min(card.level,gaps.length-1)]);card.level=Math.min(card.level+1,gaps.length)}
   saveStress();
+  return again;
 }
 function nextStress(){stressRun.queue.shift();renderStressQuestion()}
 function renderStressQuestion(){
@@ -1780,12 +1803,12 @@ function renderStressQuestion(){
     const b=el('button','stress-vowel',ch);b.type='button';b.dataset.i=i;
     b.onclick=()=>{
       const ok=marks.includes(i),first=!run.missed.has(card.id);
-      gradeStress(card,ok);
+      const again=gradeStress(card,ok);
       letters.querySelectorAll('button').forEach(x=>{x.disabled=true;if(marks.includes(Number(x.dataset.i))){x.classList.add('right');x.textContent=x.textContent+'\u0301'}});
       if(!ok)b.classList.add('wrong');
       $('stressSessionFeedback').textContent=ok?'Правильно!':'Запомни, где ударение. Слово ещё вернётся.';
       showHint();
-      if(ok){run.done++;if(first)run.right++}
+      if(ok){run.done++;if(first&&!run.counted.has(card.id)){run.counted.add(card.id);run.right++}}
       else{
         const input=el('input','field');input.value=card.mnemonic||'';input.placeholder='Придумай свою подсказку';input.setAttribute('aria-label','Моя ассоциация');
         input.oninput=()=>{card.mnemonic=input.value.trim()};input.onchange=saveStress;root.append(input);
@@ -1793,6 +1816,7 @@ function renderStressQuestion(){
       root.append(stressButton('Дальше',()=>{
         saveStress();run.queue.shift();
         if(!ok)run.queue.splice(Math.min(3,run.queue.length),0,card.id);
+        else if(again)run.queue.splice(Math.min(4,run.queue.length),0,card.id);
         renderStressQuestion();
       }));
     };
@@ -1814,8 +1838,8 @@ function renderStressFlip(card,prompt,root){
     face.append(el('em','',turned?'Нажми, чтобы вернуть':'Нажми, чтобы перевернуть'));
   };
   const answer=ok=>{
-    gradeStress(card,ok);run.queue.shift();
-    if(ok){run.done++;if(!run.missed.has(card.id))run.right++}
+    const again=gradeStress(card,ok);run.queue.shift();
+    if(ok){run.done++;if(!run.missed.has(card.id)&&!run.counted.has(card.id)){run.counted.add(card.id);run.right++}if(again)run.queue.splice(Math.min(4,run.queue.length),0,card.id)}
     else run.queue.splice(Math.min(3,run.queue.length),0,card.id);
     renderStressQuestion();
   };
@@ -2116,12 +2140,16 @@ function pairs(cards){
 function ask(card,cards,box,onAnswer){
   const opts=options(card,cards),row=mk('div','quiz-options');let done=false;
   opts.forEach(o=>{
-    const b=mk('button','quiz-option',o);b.type='button';
+    const b=mk('button','quiz-option',o);b.type='button';b.dataset.v=o;
     b.onclick=()=>{
       if(done)return;done=true;
       const ok=o===card.back;beep(ok);
-      row.querySelectorAll('button').forEach(x=>{x.disabled=true;if(x.textContent===card.back)x.classList.add('correct')});
-      if(!ok)b.classList.add('wrong');
+      try{navigator.vibrate&&navigator.vibrate(ok?30:[60,40,60])}catch(e){}
+      row.classList.add('answered');
+      row.querySelectorAll('button').forEach(x=>{x.disabled=true;if(x.dataset.v===card.back){x.classList.add('correct');x.textContent='✓ '+x.dataset.v}});
+      if(!ok){b.classList.add('wrong');b.textContent='✗ '+o}
+      const bn=mk('div','answer-banner '+(ok?'ok':'bad'),ok?'Верно!':'Ошибка');
+      row.insertAdjacentElement('afterend',bn);
       onAnswer(ok,row);
     };
     row.append(b);
@@ -2155,7 +2183,7 @@ function fall(cards){
     const step=now=>{
       if(over||r!==run)return;
       const p=Math.min(1,(now-start)/time);word.style.top=h()*p+'px';
-      if(p>=1){beep(false);opts.querySelectorAll('button').forEach(x=>{x.disabled=true;if(x.textContent===card.back)x.classList.add('correct')});answered(false)}
+      if(p>=1){beep(false);opts.querySelectorAll('button').forEach(x=>{x.disabled=true;if(x.dataset.v===card.back){x.classList.add('correct');x.textContent='✓ '+card.back}});opts.insertAdjacentElement('beforeend',mk('div','answer-banner bad','Время вышло'));answered(false)}
       else raf=requestAnimationFrame(step);
     };
     raf=requestAnimationFrame(step);
@@ -2177,7 +2205,7 @@ function minute(cards){
     ask(card,cards,opts,async ok=>{
       rec(card.id,ok);
       if(ok){score++;streak++;if(streak%5===0)extra+=3000}else{missed.push(card);streak=0}
-      await sleep(ok?220:850);next();
+      await sleep(ok?380:900);next();
     });
   };
   fill.style.width='100%';next();
