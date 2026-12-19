@@ -681,8 +681,70 @@ box-shadow:inset 0 0 0 2px rgba(255,255,255,.09),0 12px 30px rgba(40,20,120,.35)
 .crystal-ask{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:14px;border-radius:20px;background:rgba(255,255,255,.97);overflow:auto}
 .crystal-word{font-size:30px;font-weight:800;text-align:center;overflow-wrap:anywhere}
 @media(prefers-reduced-motion:reduce){.gem,.gem svg{transition:none;animation:none}.gem::after{display:none}}
+
+.forest-tree{width:170px;height:170px;margin:4px auto 6px}
+.forest-tree.big{width:220px;height:220px}
+.forest-tree svg,.garden-tree svg{width:100%;height:100%;display:block}
+.forest-time{text-align:center;font-size:44px;font-weight:900;letter-spacing:1px;margin:4px 0}
+.forest-dur{justify-content:center;margin-bottom:14px}
+.garden{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:6px;padding:10px;border-radius:18px;background:linear-gradient(#eef9ee,#dff1dc)}
+.garden-tree{aspect-ratio:1}
+.forest-pill{position:fixed;z-index:40;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:8px;padding:5px 16px 5px 8px;border:0;border-radius:99px;background:#2f7d4a;color:#fff;font-size:16px;box-shadow:0 8px 22px rgba(30,80,50,.4)}
+.forest-pill span{width:34px;height:34px;border-radius:50%;background:#e6f6e6;overflow:hidden}
+.forest-pill span svg{width:100%;height:100%;display:block}
+.forest-pill.hide{display:none}
+.adult-only{}
+body.kid .adult-only{display:none!important}
+.kid-home{display:none}
+body.kid .kid-home{display:block;margin-bottom:18px;padding:18px;border:3px solid #ffd9a8;border-radius:30px;background:#fff;box-shadow:0 6px 0 #ffe3bf}
+.kid-top{display:flex;align-items:center;gap:12px}
+.kid-mascot{width:92px;height:92px;flex:none;animation:kidbounce 2.4s ease-in-out infinite}
+.kid-mascot svg{width:100%;height:100%;display:block}
+@keyframes kidbounce{50%{transform:translateY(-6px) rotate(-2deg)}}
+.kid-bubble{position:relative;padding:12px 14px;border-radius:20px;background:#fff4d6;font-size:18px;font-weight:800;line-height:1.3;color:#2b2250}
+.kid-bar{position:relative;height:30px;margin:14px 0 10px;border-radius:99px;background:#ffe9cf;overflow:hidden}
+.kid-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ffb347,#ff7a2f);transition:width .5s}
+.kid-bar span{position:absolute;inset:0;display:grid;place-items:center;font-size:15px;font-weight:900;color:#5a2a00}
+.kid-chips{display:flex;gap:10px;margin-bottom:12px}
+.kid-chip{padding:6px 14px;border-radius:99px;background:#fff4d6;font-size:18px;font-weight:900;color:#5a2a00}
+.kid-go{width:100%;min-height:64px;font-size:22px!important}
+.kid-toast{position:fixed;z-index:200;left:50%;top:22%;transform:translateX(-50%);padding:12px 22px;border-radius:99px;background:#ff7a2f;color:#fff;font-size:24px;font-weight:900;box-shadow:0 8px 0 #d4531a;pointer-events:none;white-space:nowrap}
+.kid-toast.big{top:30%;font-size:26px;white-space:normal;text-align:center;max-width:86vw;border-radius:28px;background:#2fb457;box-shadow:0 8px 0 #1f7a3a}
+.kid-burst{position:fixed;z-index:199;bottom:30%;font-size:28px;pointer-events:none}
+body.kid{--green:#ff7a2f;--green-soft:#fff0e2;--ink:#2b2250;--line:#ffd9b8;--muted:#7a6a9a;font-family:Nunito,ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif;background:linear-gradient(#bfe8ff,#fff6dc 50%,#ffe6f0)!important;background-attachment:fixed!important}
+body.kid .topbar{background:rgba(255,255,255,.85)!important}
+body.kid .panel{border:3px solid #ffd9a8!important;border-radius:28px!important;box-shadow:0 5px 0 #ffe3bf!important;background:#fff!important}
+body.kid h2,body.kid h3{font-weight:900!important;color:#2b2250!important}
+body.kid .eyebrow{color:#ff7a2f!important}
+body.kid .btn{border-radius:22px!important;font-weight:900!important;font-size:17px!important;min-height:52px}
+body.kid .btn-primary{background:linear-gradient(#ffa24d,#ff7a2f)!important;color:#fff!important;border:0!important;box-shadow:0 5px 0 #d4531a!important}
+body.kid .btn-primary:active{transform:translateY(3px);box-shadow:0 2px 0 #d4531a!important}
+body.kid .btn-soft{background:#fff0e2!important;color:#c2410c!important;border:2px solid #ffd2a8!important}
+body.kid .mobile-nav{grid-template-columns:repeat(3,1fr)!important;border-radius:30px!important;border:3px solid #ffd9a8!important;background:#fff!important}
+body.kid .nav-btn.active{background:#ff7a2f!important;color:#fff!important}
+body.kid .part-chip.active{background:#ff7a2f!important;border-color:#ff7a2f!important}
+body.kid .quiz-option,body.kid .pair-tile{border-width:3px;border-radius:22px;font-size:19px;min-height:72px}
+body.kid .fall-field{background:linear-gradient(#cfeeff,#fff3c9)}
+body.kid .goal-bar i,body.kid .minute-bar i{background:linear-gradient(90deg,#ffb347,#ff7a2f)}
+body.kid .toolbar{display:none}
+body.kid .account-btn{border-radius:99px}
+.stu-items{display:grid;gap:8px;margin-top:14px}
+.stu-item{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border:2px solid var(--line);border-radius:18px;background:var(--surface);color:var(--ink);font-size:17px}
+.stu-item span{color:var(--muted);font-size:14px}
+.stu-badge{display:inline-block;margin:6px 0 12px;padding:7px 16px;border-radius:99px;font-size:16px;font-weight:800}
+.stu-badge.yes{background:#dff6e5;color:#1f7a3a}
+.stu-badge.no{background:#ffe3e6;color:#b33e59}
+.stu-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stu-tile{padding:12px;border-radius:16px;background:var(--green-soft);text-align:center}
+.stu-tile b{display:block;font-size:26px}
+.stu-tile span{font-size:13px;color:var(--muted)}
+.stu-chart{display:flex;align-items:flex-end;gap:4px;height:120px;padding:6px 0}
+.stu-col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;min-width:0}
+.stu-col i{display:block;width:100%;max-width:18px;border-radius:6px 6px 2px 2px;background:#d9d3f7;min-height:3px}
+.stu-col i.on{background:#2fb457}
+.stu-col span{margin-top:4px;font-size:10px;color:var(--muted)}
 </style>
-</head>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap"></head>
 <body>
 <div class="shell">
 <header class="topbar">
@@ -695,17 +757,20 @@ box-shadow:inset 0 0 0 2px rgba(255,255,255,.09),0 12px 30px rgba(40,20,120,.35)
       <button class="nav-btn active" data-view="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H20v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M4 6v12M8 8h8M8 12h7"/></svg>Библиотека</button>
       <button class="nav-btn" data-view="create"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 5v14M5 12h14"/></svg>Создать</button>
       <button class="nav-btn" data-view="add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M5 16v4h14v-4"/></svg>Импорт</button>
-      <button class="nav-btn" data-view="stress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19 10 5l6 14M6.5 13h7"/><path d="M17 7h4M19 5v4"/></svg>Наголоси</button>
+      <button class="nav-btn" data-view="stress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19 10 5l6 14M6.5 13h7"/><path d="M17 7h4M19 5v4"/></svg>Наголоси</button><button class="nav-btn" data-view="games" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="7" width="18" height="11" rx="5"/><path d="M8 10v5M5.5 12.5h5M15.5 11h.01M18 14h.01"/></svg>Игры</button><button class="nav-btn" data-view="forest" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 6 12h4l-4 6h12l-4-6h4z"/><path d="M12 18v3"/></svg>Лес</button>
     </nav>
   </div>
 </header>
 <main>
   <section class="view active" id="home">
     <div id="libraryScreen">
+      <div class="kid-home" id="kidHome"></div>
       <div class="page-heading">
         <div><p class="eyebrow">ТВОЁ ПРОСТРАНСТВО</p><h2>Моя библиотека</h2><p class="lead" id="librarySubtitle">Все слова и наборы — в одном месте</p></div>
         <span class="count-chip" id="libraryCount">0 элементов</span>
       </div>
+      <div class="panel game-entry adult-only"><div><h3>Мои ученики</h3><p>Добавляй слова и смотри успехи</p></div><button class="btn btn-primary" type="button" id="openStudents">Открыть</button></div>
+      <div class="panel game-entry"><div><h3>Лес</h3><p>Посади дерево и учись без отвлечений</p></div><button class="btn btn-primary" type="button" id="openForest">Посадить</button></div>
       <div class="panel game-entry"><div><h3>Играть</h3><p>Кристаллы, падающие слова и другие игры</p></div><button class="btn btn-primary" type="button" id="openGames">Играть</button></div>
       <div class="panel">
         <div class="toolbar">
@@ -744,6 +809,7 @@ box-shadow:inset 0 0 0 2px rgba(255,255,255,.09),0 12px 30px rgba(40,20,120,.35)
       </div>
       <div class="panel words-panel">
         <div class="panel-head"><div><h3>Слова в наборе</h3><p>Просматривай, редактируй и добавляй карточки</p></div><button class="btn btn-primary btn-small" id="addWordToModule">+ Добавить</button></div>
+        <select class="field" id="wordSort" aria-label="Порядок слов" style="margin-bottom:12px"><option value="old">Сначала старые</option><option value="new">Сначала новые</option><option value="az">По алфавиту от А до Я</option><option value="za">По алфавиту от Я до А</option></select>
         <div class="entry-list" id="moduleWordList"></div>
         <div id="wordEditor" class="hide">
           <hr class="form-divider">
@@ -830,6 +896,73 @@ box-shadow:inset 0 0 0 2px rgba(255,255,255,.09),0 12px 30px rgba(40,20,120,.35)
       <div class="study-topline"><button class="back-btn" type="button" id="gameBack">← Игры</button><span class="pill" id="gameChipA"></span><span class="pill" id="gameChipB"></span></div>
       <div id="gameBody"></div>
     </div>
+  </section>
+  <section class="view" id="forest">
+    <div class="page-heading"><div><p class="eyebrow">КОНЦЕНТРАЦИЯ</p><h2>Лес</h2><p class="lead">Посади дерево и учись. Пока ты в приложении, оно растёт</p></div></div>
+    <div class="panel" id="forestStart">
+      <div class="forest-tree" id="forestPreview"></div>
+      <div class="part-chips forest-dur" id="forestMinBtns" role="group" aria-label="Сколько минут"><button class="part-chip" type="button" data-min="15">15 минут</button><button class="part-chip" type="button" data-min="25">25 минут</button><button class="part-chip" type="button" data-min="45">45 минут</button></div>
+      <button class="btn btn-primary stress-wide" type="button" id="forestPlant">Посадить дерево</button>
+      <p class="field-hint">Пока дерево растёт, можно учить слова и играть здесь. Если выйти из приложения больше чем на 20 секунд, дерево засохнет. Включи на телефоне режим «Не беспокоить», чтобы ничего не отвлекало.</p>
+    </div>
+    <div class="panel hide" id="forestRun">
+      <div class="forest-tree big" id="forestRunTree"></div>
+      <div class="forest-time" id="forestRunTime"></div>
+      <p class="field-hint" style="text-align:center">Дерево растёт. Можно учить слова в других вкладках этого приложения</p>
+      <button class="btn btn-plain stress-wide" type="button" id="forestGiveUp">Сдаться</button>
+    </div>
+    <div class="panel hide" id="forestResult">
+      <div class="forest-tree big" id="forestResultTree"></div>
+      <div class="game-title" id="forestResultTitle"></div>
+      <p class="game-line" id="forestResultText"></p>
+      <button class="btn btn-primary stress-wide" type="button" id="forestAgain">Посадить ещё</button>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><div><h3>Мой лес</h3><p id="forestStats"></p></div></div>
+      <div class="garden" id="forestGarden"></div>
+    </div>
+  </section>
+  <button class="forest-pill hide" type="button" id="forestPill" aria-label="Дерево растёт"><span id="forestPillTree"></span><b id="forestPillTime"></b></button>
+  <section class="view" id="students">
+    <div class="page-heading"><div><p class="eyebrow">УЧИТЕЛЮ</p><h2>Мои ученики</h2><p class="lead">Добавляй слова и смотри, как ребёнок учится</p></div></div>
+    <div class="panel" id="stuList">
+      <p class="field-hint hide" id="stuNeedLogin">Сначала войди в свой аккаунт кнопкой вверху справа.</p>
+      <div id="stuLinkBox">
+        <div class="field-group"><label class="field-label" for="stuCode">Код ученика</label><input class="field" id="stuCode" autocomplete="off" autocapitalize="characters" placeholder="Например, K7M2QX9P"></div>
+        <button class="btn btn-primary" type="button" id="stuAdd">Добавить ученика</button>
+        <p class="field-hint">Ученик заходит в приложение, нажимает «Аккаунт» и показывает тебе код. Для ученика нужен детский аккаунт.</p>
+      </div>
+      <div id="stuItems" class="stu-items"></div>
+    </div>
+    <div class="hide" id="stuDetail">
+      <button class="back-btn" type="button" id="stuBack">← Ученики</button>
+      <div class="panel">
+        <div class="panel-head"><div><h3 id="stuName"></h3><p id="stuUpdated"></p></div><button class="btn btn-plain btn-small" type="button" id="stuRefresh">Обновить</button></div>
+        <span class="stu-badge" id="stuBadge"></span>
+        <div class="stu-tiles" id="stuTiles"></div>
+        <h4 class="game-sub">Последние 14 дней</h4>
+        <div class="stu-chart" id="stuChart"></div>
+        <p class="field-hint">Высота столбика показывает минуты в приложении. Зелёный цвет значит, что в этот день он отвечал на слова.</p>
+        <h4 class="game-sub">Слова, которые даются тяжело</h4>
+        <div id="stuHard" class="game-missed"></div>
+      </div>
+      <div class="panel" style="margin-top:16px">
+        <div class="panel-head"><div><h3>Добавить слова</h3><p>Ученик получит их в разделе «От учителя»</p></div></div>
+        <div class="field-group"><label class="field-label" for="stuFront">Слово</label><input class="field" id="stuFront" autocomplete="off" autocapitalize="off"></div>
+        <div class="field-group"><label class="field-label" for="stuBack2">Перевод</label><input class="field" id="stuBack2" autocomplete="off"></div>
+        <div class="field-group"><label class="field-label" for="stuExample">Пример (необязательно)</label><input class="field" id="stuExample" autocomplete="off"></div>
+        <button class="btn btn-primary" type="button" id="stuAddOne">Добавить слово</button>
+        <div class="field-group" style="margin-top:16px"><label class="field-label" for="stuBulk">Сразу списком</label><textarea class="field" id="stuBulk" rows="5" placeholder="apple | яблоко&#10;dog | собака"></textarea></div>
+        <button class="btn btn-soft" type="button" id="stuAddBulk">Добавить списком</button>
+        <div class="field-group" style="margin-top:16px"><label class="field-label" for="stuGoal">Цель на день (сколько слов)</label><input class="field" id="stuGoal" type="number" min="1" max="100" inputmode="numeric"></div>
+        <button class="btn btn-soft" type="button" id="stuGoalSave">Сохранить цель</button>
+      </div>
+      <div class="panel" style="margin-top:16px">
+        <div class="panel-head"><div><h3>Слова от учителя</h3></div></div>
+        <div id="stuAssigned" class="game-missed"></div>
+      </div>
+    </div>
+    <p class="feedback" id="stuMsg" aria-live="polite"></p>
   </section>
   <section class="view" id="create">
     <div class="page-heading"><div><p class="eyebrow">ПОПОЛНЯЙ СВОЮ КОЛЛЕКЦИЮ</p><h2>Создать</h2><p class="lead">Собирай слова так, как удобно тебе</p></div></div>
@@ -924,7 +1057,7 @@ box-shadow:inset 0 0 0 2px rgba(255,255,255,.09),0 12px 30px rgba(40,20,120,.35)
   <button class="nav-btn active" data-view="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H20v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M4 6v12M8 8h8M8 12h7"/></svg>Библиотека</button>
   <button class="nav-btn" data-view="create"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 5v14M5 12h14"/></svg>Создать</button>
   <button class="nav-btn" data-view="add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M5 16v4h14v-4"/></svg>Импорт</button>
-  <button class="nav-btn" data-view="stress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19 10 5l6 14M6.5 13h7"/><path d="M17 7h4M19 5v4"/></svg>Наголоси</button>
+  <button class="nav-btn" data-view="stress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19 10 5l6 14M6.5 13h7"/><path d="M17 7h4M19 5v4"/></svg>Наголоси</button><button class="nav-btn" data-view="games" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="7" width="18" height="11" rx="5"/><path d="M8 10v5M5.5 12.5h5M15.5 11h.01M18 14h.01"/></svg>Игры</button><button class="nav-btn" data-view="forest" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 6 12h4l-4 6h12l-4-6h4z"/><path d="M12 18v3"/></svg>Лес</button>
 </nav>
 <div class="direction-overlay hide" id="directionDialog" role="dialog" aria-modal="true" aria-labelledby="directionTitle">
   <div class="direction-dialog">
@@ -1162,8 +1295,12 @@ $('deleteModule').addEventListener('click',()=>{
   state.cards=state.cards.filter(card=>card.set!==module.id);state.sets=state.sets.filter(set=>set.id!==module.id);
   save();fillSetSelect();showLibrary();
 });
+$('wordSort').addEventListener('change',()=>{state.settings.wordSort=$('wordSort').value;save();renderModuleWords()});
 function renderModuleWords(){
-  const list=$('moduleWordList');list.innerHTML='';const cards=moduleCards();
+  const list=$('moduleWordList');list.innerHTML='';let cards=moduleCards();
+  const mode=state.settings.wordSort||'old';$('wordSort').value=mode;
+  const abc=(a,b)=>a.front.localeCompare(b.front,['uk','en'],{sensitivity:'base'});
+  if(mode==='new')cards=cards.slice().reverse();else if(mode==='az')cards=cards.slice().sort(abc);else if(mode==='za')cards=cards.slice().sort((a,b)=>abc(b,a));
   if(!cards.length){list.append(makeEmpty('Здесь пока нет слов','Добавь карточки вручную или используй импорт.','Добавить слово',()=>openWordEditor()));return}
   cards.forEach(card=>{
     const row=document.createElement('div');row.className='word-row';
@@ -1333,7 +1470,7 @@ function rate(kind){
   const card=current,wasNew=!!card.new;card.seen++;sessionQueue.shift();
   if(kind==='again'){delete card.upDay;card.wrong++;card.step=0;card.due=now();sessionQueue.push(card.id)}
   else{card.correct++;card.new=false;markUp(card)}
-  state.reviews.push({id:card.id,at:now(),kind,wasNew});save();renderCard();
+  state.reviews.push({id:card.id,at:now(),kind,wasNew});save();window.kidReact&&kidReact(kind!=='again');renderCard();
 }
 document.querySelectorAll('[data-rate]').forEach(button=>button.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();rate(button.dataset.rate)}));
 $('skipCard').addEventListener('click',()=>{if(!current||!sessionQueue.length)return;sessionQueue.push(sessionQueue.shift());renderCard()});
@@ -1535,7 +1672,7 @@ function recordAnswer(id,ok){
   const card=state.cards.find(c=>c.id===id);if(!card)return;
   const wasNew=!!card.new;card.seen++;
   if(ok){card.correct++;card.new=false;markUp(card)}else{card.wrong++;card.step=0;card.due=now();delete card.upDay}
-  state.reviews.push({id,at:now(),kind:ok?'good':'again',wasNew});save();
+  state.reviews.push({id,at:now(),kind:ok?'good':'again',wasNew});save();window.kidReact&&kidReact(ok);
 }
 
 /* Отдельный модуль наголосів: интервальные повторения */
@@ -1898,10 +2035,20 @@ dialog.account h3{margin:0 0 10px}
     <h3>Вход в аккаунт</h3>
     <div class="field-group"><label class="field-label" for="authEmail">Почта</label><input class="field" id="authEmail" type="email" autocomplete="email" required></div>
     <div class="field-group"><label class="field-label" for="authPassword">Пароль (минимум 6 символов)</label><input class="field" id="authPassword" type="password" autocomplete="current-password" minlength="6" required></div>
+    <div class="field-group"><span class="field-label">Для кого аккаунт (выбери при регистрации)</span>
+      <label class="game-check"><input type="radio" name="authMode" value="adult" checked> <span>Взрослый</span></label>
+      <label class="game-check"><input type="radio" name="authMode" value="kid"> <span>Детский</span></label></div>
     <div class="form-actions"><button class="btn btn-primary" type="submit">Войти</button><button class="btn btn-soft" type="button" id="authRegister">Зарегистрироваться</button><button class="btn btn-plain" type="button" id="authReset">Забыли пароль?</button></div>
   </form>
   <div id="authProfile" class="hide">
     <h3>Мой аккаунт</h3><p id="authWho"></p>
+    <p class="field-hint">Режим <b id="modeNow">Взрослый</b> <button class="btn btn-plain btn-small" type="button" id="modeSwitch">Переключить</button></p>
+    <div class="hide" id="kidBox">
+      <p>Код для учителя <b id="kidCode" style="letter-spacing:2px;font-size:20px"></b></p>
+      <div class="field-group"><label class="field-label" for="kidName">Как тебя зовут</label><input class="field" id="kidName" autocomplete="off"></div>
+      <p class="field-hint" id="kidTeacher"></p>
+      <button class="btn btn-plain btn-small hide" type="button" id="kidUnlink">Отключить учителя</button>
+    </div>
     <div class="form-actions"><button class="btn btn-danger" type="button" id="authLogout">Выйти</button></div>
   </div>
   <p class="feedback" id="authMsg" aria-live="polite"></p>
@@ -1951,6 +2098,14 @@ if(FIREBASE_CONFIG){
         mine.state.folders.forEach(f=>folderFor(f.id));
         const seen=new Set(s.reviews.map(r=>r.id+r.at));s.reviews.push(...mine.state.reviews.filter(r=>!seen.has(r.id+r.at)));
       }
+      {const so=s.settings||(s.settings={}),ms=mine.state.settings||{};
+        if(!so.mode&&ms.mode)so.mode=ms.mode;
+        {const su=new Map();[...(so.students||[]),...(ms.students||[])].forEach(x=>su.set(x.uid,x));if(su.size)so.students=[...su.values()]}
+        so.kidStars=Math.max(so.kidStars||0,ms.kidStars||0);so.activity={...(ms.activity||{}),...(so.activity||{})};
+        const fu=new Map();[...(so.forest||[]),...(ms.forest||[])].forEach(t=>fu.set(t.d,t));so.forest=[...fu.values()].sort((a,b)=>a.d-b.d);
+        const g1=so.game||{},g2=ms.game||{};so.game={...g2,...g1,coins:Math.max(g1.coins||0,g2.coins||0),best:{...(g2.best||{}),...(g1.best||{})}};
+        ['fall','minute','crystalsLevel','crystals'].forEach(k=>{const m=Math.max((g1.best||{})[k]||0,(g2.best||{})[k]||0);if(m)so.game.best[k]=m});
+        const pb=[(g1.best||{}).pairs,(g2.best||{}).pairs].filter(x=>x!==undefined);if(pb.length)so.game.best.pairs=Math.min(...pb)}
       mine.stress.forEach(c=>{const i=out.stress.findIndex(x=>x.id===c.id||x.answer===c.answer);if(i<0)out.stress.push(c);else if(!firstLink)out.stress[i]=c});
       return out;
     }
@@ -1960,7 +2115,7 @@ if(FIREBASE_CONFIG){
       state=data.state;for(const key of ['folders','sets','cards','reviews'])state[key]||=[];state.settings||={dailyNew:10,remTime:'19:00'};
       stressCards=data.stress||[];save();saveStress();applying=false;
       if(current)current=state.cards.find(c=>c.id===current.id)||null;
-      fillFolderSelect();fillSetSelect();renderStats();updateStressCount();
+      fillFolderSelect();fillSetSelect();renderStats();updateStressCount();window.applyMode&&applyMode();$('modeNow')&&($('modeNow').textContent=kidMode()?'Детский':'Взрослый');
       if(!$('libraryScreen').classList.contains('hide'))renderLibrary();
       else if(!$('moduleDetail').classList.contains('hide'))showModuleDetail();
       if($('stress').classList.contains('active')&&!$('stressListPanel').classList.contains('hide'))renderStressList();
@@ -1993,12 +2148,160 @@ if(FIREBASE_CONFIG){
     }
     function sync(){
       if(!user)return Promise.resolve();
-      return running||=syncOnce().catch(e=>{console.warn(e);msg('Пока не удалось сохранить в облаке. Проверь интернет.')}).finally(()=>running=null);
+      return running||=syncOnce().then(()=>afterSync()).catch(e=>{console.warn(e);msg('Пока не удалось сохранить в облаке. Проверь интернет.')}).finally(()=>running=null);
     }
+    /* ===== Ребёнок и учитель ===== */
+    const kidRef=uid=>F.doc(db,'kids',uid),isoDay=t=>new Date(t).toLocaleDateString('sv');
+    const ST=text=>$('stuMsg').textContent=text;
+    const kidMode=()=>state.settings.mode==='kid';
+    let lastPush=0;
+    const codeGen=()=>{const ch='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';crypto.getRandomValues(new Uint8Array(8)).forEach(b=>s+=ch[b%ch.length]);return s};
+    async function ensureKid(){
+      if(!user||!kidMode())return null;
+      const ref=kidRef(user.uid);let snap=await F.getDoc(ref);
+      if(!snap.exists()){
+        const code=codeGen();
+        await F.setDoc(F.doc(db,'codes',code),{kid:user.uid});
+        await F.setDoc(ref,{code,name:state.settings.kidName||(user.email||'Ученик').split('@')[0],teacherUid:null,assigned:[],goal:10,stats:{}});
+        snap=await F.getDoc(ref);
+      }
+      return snap.data();
+    }
+    function showKidBox(d){
+      const box=$('kidBox');box.classList.toggle('hide',!d);if(!d)return;
+      $('kidCode').textContent=d.code;$('kidName').value=state.settings.kidName||d.name||'';
+      $('kidTeacher').textContent=d.teacherUid?'Учитель подключён':'Учитель пока не подключён';
+      $('kidUnlink').classList.toggle('hide',!d.teacherUid);
+    }
+    function pullAssigned(d){
+      const list=d.assigned||[];let changed=false;
+      if(d.goal&&state.settings.kidGoal!==d.goal){state.settings.kidGoal=d.goal;changed=true}
+      let set=state.sets.find(s=>s.id==='s_teacher');
+      if(list.length&&!set){set={id:'s_teacher',name:'От учителя',folderId:null};state.sets.push(set);changed=true}
+      let added=0;
+      list.forEach(a=>{
+        const c=state.cards.find(x=>x.id===a.id);
+        if(!c){state.cards.push({id:a.id,set:'s_teacher',front:a.front,back:a.back,example:a.example||'',due:now(),step:0,seen:0,correct:0,wrong:0,new:true,fromTeacher:true});added++;changed=true}
+        else if(c.front!==a.front||c.back!==a.back||(c.example||'')!==(a.example||'')){c.front=a.front;c.back=a.back;c.example=a.example||'';changed=true}
+      });
+      const ids=new Set(list.map(a=>a.id)),before=state.cards.length;
+      state.cards=state.cards.filter(c=>!c.fromTeacher||ids.has(c.id));
+      if(state.cards.length!==before)changed=true;
+      if(changed){
+        save();fillSetSelect();
+        if(!$('libraryScreen').classList.contains('hide'))renderLibrary();
+        if(added&&window.toastKid)toastKid('Учитель добавил слов: '+added,true);
+      }
+    }
+    async function afterSync(){
+      if(!user||!kidMode()){showKidBox(null);return}
+      try{
+        const d=await ensureKid();if(!d)return;
+        showKidBox(d);pullAssigned(d);
+        if(Date.now()-lastPush>20000){lastPush=Date.now();await F.updateDoc(kidRef(user.uid),{stats:kidStats(),name:state.settings.kidName||d.name})}
+      }catch(e){console.warn(e)}
+    }
+    $('kidName').addEventListener('change',()=>{state.settings.kidName=$('kidName').value.trim();save();lastPush=0});
+    $('kidUnlink').onclick=async()=>{
+      if(!confirm('Отключить учителя? Он перестанет видеть твои успехи.'))return;
+      try{await F.updateDoc(kidRef(user.uid),{teacherUid:null});msg('Учитель отключён.');afterSync()}catch(e){msg('Не получилось отключить.')}
+    };
+    $('modeSwitch').onclick=()=>{
+      const toKid=!kidMode();
+      if(!confirm(toKid?'Включить детский режим?':'Включить взрослый режим?'))return;
+      state.settings.mode=toKid?'kid':'adult';save();applyMode();$('modeNow').textContent=toKid?'Детский':'Взрослый';afterSync();
+    };
+    /* учитель */
+    const students=()=>state.settings.students||(state.settings.students=[]);
+    function showStuList(){
+      $('stuDetail').classList.add('hide');$('stuList').classList.remove('hide');
+      $('stuNeedLogin').classList.toggle('hide',!!user);$('stuLinkBox').classList.toggle('hide',!user);
+      const root=$('stuItems');root.innerHTML='';
+      students().forEach(s=>{const b=document.createElement('button');b.type='button';b.className='stu-item';b.innerHTML='<strong></strong><span>Открыть</span>';b.firstChild.textContent=s.name||'Ученик';b.onclick=()=>openStudent(s.uid);root.append(b)});
+    }
+    $('openStudents').onclick=()=>{switchView('students');document.querySelector('.mobile-nav [data-view=home]').classList.add('active');ST('');showStuList()};
+    $('stuAdd').onclick=async()=>{
+      const code=$('stuCode').value.toUpperCase().replace(/[^A-Z0-9]/g,'');
+      if(code.length<6){ST('Введи код ученика. Он есть в его приложении, в окне «Аккаунт».');return}
+      ST('Подожди…');
+      try{
+        const c=await F.getDoc(F.doc(db,'codes',code));
+        if(!c.exists()){ST('Такого кода нет. Проверь буквы и цифры.');return}
+        const uid=c.data().kid;
+        if(students().some(s=>s.uid===uid)){ST('Этот ученик уже добавлен.');return}
+        await F.updateDoc(kidRef(uid),{teacherUid:user.uid,claim:code});
+        const snap=await F.getDoc(kidRef(uid));
+        students().push({uid,name:snap.data().name||'Ученик'});save();$('stuCode').value='';ST('Ученик добавлен.');showStuList();
+      }catch(e){console.warn(e);ST(e.code==='permission-denied'?'Не получилось. Возможно, у ученика уже есть другой учитель, или не обновлены правила Firebase.':'Не получилось: '+(e.code||e.message))}
+    };
+    let curKid=null,curData=null;
+    const fmtMin=s=>Math.round((s||0)/60);
+    async function loadKid(){
+      const snap=await F.getDoc(kidRef(curKid));
+      if(!snap.exists()){ST('Данные ученика не найдены.');return}
+      curData=snap.data();renderKid();
+    }
+    async function openStudent(uid){
+      curKid=uid;$('stuList').classList.add('hide');$('stuDetail').classList.remove('hide');ST('Загружаю…');
+      try{await loadKid();ST('')}catch(e){console.warn(e);ST(e.code==='permission-denied'?'Нет доступа. Возможно, ученик отключил учителя.':'Не получилось загрузить.')}
+    }
+    function renderKid(){
+      const d=curData,st=d.stats||{},days=st.days||{},today=isoDay(Date.now()),td=days[today]||{n:0,ok:0,w:0,sec:0};
+      $('stuName').textContent=d.name||'Ученик';
+      const badge=$('stuBadge');badge.textContent=td.n?'Сегодня учил':'Сегодня не учил';badge.className='stu-badge '+(td.n?'yes':'no');
+      const tot=st.totals||{cards:0,seen:0,learned:0};
+      const tiles=[['Минут сегодня',fmtMin(td.sec)],['Слов сегодня',td.w||0],['Дней подряд',st.streak||0],['Выучено',(tot.learned||0)+' из '+(tot.cards||0)]];
+      const t=$('stuTiles');t.innerHTML='';tiles.forEach(([a,b])=>{const e=document.createElement('div');e.className='stu-tile';e.innerHTML='<b></b><span></span>';e.firstChild.textContent=b;e.lastChild.textContent=a;t.append(e)});
+      const chart=$('stuChart');chart.innerHTML='';
+      const arr=[];for(let i=13;i>=0;i--){const x=new Date();x.setDate(x.getDate()-i);arr.push(isoDay(x))}
+      const maxSec=Math.max(60,...arr.map(k=>(days[k]||{}).sec||0));
+      arr.forEach(k=>{const v=days[k]||{n:0,sec:0},col=document.createElement('div');col.className='stu-col';
+        const bar=document.createElement('i');bar.style.height=(v.n||v.sec?Math.max(8,(v.sec||0)/maxSec*100):3)+'%';bar.className=v.n?'on':'';bar.title=k+': '+fmtMin(v.sec)+' мин, слов '+(v.w||0);
+        const lab=document.createElement('span');lab.textContent=k.slice(8);col.append(bar,lab);chart.append(col)});
+      const hard=$('stuHard');hard.innerHTML='';
+      if(!(st.hard||[]).length)hard.append(Object.assign(document.createElement('p'),{className:'field-hint',textContent:'Пока нет ошибок'}));
+      (st.hard||[]).forEach(h=>{const r=document.createElement('div');r.className='game-missed-row';r.innerHTML='<strong></strong><span></span>';r.firstChild.textContent=h.f+' — '+h.b;r.lastChild.textContent='ошибок '+h.wr+' из '+h.s;hard.append(r)});
+      $('stuUpdated').textContent=st.updated?'Данные от '+new Date(st.updated).toLocaleString('ru',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):'Ученик ещё не открывал приложение';
+      $('stuGoal').value=d.goal||10;
+      const list=$('stuAssigned');list.innerHTML='';
+      (d.assigned||[]).slice().reverse().forEach(a=>{const r=document.createElement('div');r.className='game-missed-row';r.innerHTML='<span><strong></strong> <em></em></span><button type="button" class="btn btn-plain btn-small">Удалить</button>';r.querySelector('strong').textContent=a.front;r.querySelector('em').textContent=a.back;r.querySelector('button').onclick=()=>delAssigned(a.id);list.append(r)});
+      if(!(d.assigned||[]).length)list.append(Object.assign(document.createElement('p'),{className:'field-hint',textContent:'Слов пока нет'}));
+    }
+    async function addAssigned(items){
+      const add=items.filter(w=>w.front&&w.back);if(!add.length){ST('Нечего добавлять. Заполни слово и перевод.');return}
+      try{
+        const res=await F.runTransaction(db,async tx=>{
+          const s=await tx.get(kidRef(curKid)),a=(s.data().assigned||[]).slice(),have=new Set(a.map(x=>low(x.front)));let n=0;
+          add.forEach(w=>{if(have.has(low(w.front)))return;have.add(low(w.front));a.push({id:makeId('t'),front:w.front,back:w.back,example:w.example||'',at:Date.now()});n++});
+          tx.update(kidRef(curKid),{assigned:a});return {a,n};
+        });
+        curData.assigned=res.a;renderKid();ST('Добавлено слов: '+res.n+'. Ученик увидит их при следующем входе.');
+      }catch(e){console.warn(e);ST('Не получилось добавить слова.')}
+    }
+    async function delAssigned(id){
+      try{
+        const a=(curData.assigned||[]).filter(x=>x.id!==id);
+        await F.updateDoc(kidRef(curKid),{assigned:a});curData.assigned=a;renderKid();
+      }catch(e){ST('Не получилось удалить.')}
+    }
+    $('stuBack').onclick=showStuList;
+    $('stuRefresh').onclick=async()=>{ST('Обновляю…');try{await loadKid();ST('')}catch(e){ST('Не получилось обновить.')}};
+    $('stuAddOne').onclick=async()=>{
+      await addAssigned([{front:$('stuFront').value.trim(),back:$('stuBack2').value.trim(),example:$('stuExample').value.trim()}]);
+      $('stuFront').value=$('stuBack2').value=$('stuExample').value='';
+    };
+    $('stuAddBulk').onclick=async()=>{
+      const rows=parseImport($('stuBulk').value).map(([front,back,example])=>({front,back,example}));
+      await addAssigned(rows);$('stuBulk').value='';
+    };
+    $('stuGoalSave').onclick=async()=>{
+      const g=Math.max(1,Math.min(100,Number($('stuGoal').value)||10));
+      try{await F.updateDoc(kidRef(curKid),{goal:g});curData.goal=g;ST('Цель на день сохранена: '+g+' слов.')}catch(e){ST('Не получилось сохранить.')}
+    };
     A.onAuthStateChanged(auth,u=>{
       user=u;button.textContent=u?'Аккаунт':'Войти';
       $('authForm').classList.toggle('hide',!!u);$('authProfile').classList.toggle('hide',!u);
-      $('authWho').textContent=u?u.email:'';
+      $('authWho').textContent=u?u.email:'';$('modeNow').textContent=kidMode()?'Детский':'Взрослый';if(!u)showKidBox(null);
       if(u){msg('Загружаю слова…');sync()}
     });
     addEventListener('online',sync);
@@ -2007,7 +2310,12 @@ if(FIREBASE_CONFIG){
     const run=async(action,done)=>{msg('Подожди…');try{await action();if(done)msg(done)}catch(e){msg(errors[e.code]||'Не получилось: '+(e.code||e.message))}};
     const creds=()=>[auth,$('authEmail').value.trim(),$('authPassword').value];
     $('authForm').onsubmit=e=>{e.preventDefault();run(()=>A.signInWithEmailAndPassword(...creds()))};
-    $('authRegister').onclick=()=>{if($('authForm').reportValidity())run(()=>A.createUserWithEmailAndPassword(...creds()))};
+    $('authRegister').onclick=()=>{
+      if(!$('authForm').reportValidity())return;
+      const prev=state.settings.mode,mode=document.querySelector('input[name=authMode]:checked').value;
+      state.settings.mode=mode;applyMode();
+      run(async()=>{try{await A.createUserWithEmailAndPassword(...creds());save()}catch(e){state.settings.mode=prev;applyMode();throw e}});
+    };
     $('authReset').onclick=()=>{if($('authEmail').reportValidity()&&$('authEmail').value)run(()=>A.sendPasswordResetEmail(auth,$('authEmail').value.trim()),'Если такой аккаунт есть, письмо для смены пароля отправлено. Проверь и папку «Спам».')};
     $('authLogout').onclick=async()=>{
       await sync();if(meta.dirty)await sync();
@@ -2024,6 +2332,7 @@ if(FIREBASE_CONFIG){
 (()=>{
 const $g=id=>document.getElementById(id);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const KID=()=>document.body.classList.contains('kid');
 const mk=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
 let run=0,timers=[],raf=0,audio=null;
 const cfg=()=>(state.settings.game||={});
@@ -2106,7 +2415,7 @@ function result(title,lines,missed,buttons){
 /* ===== Пары на время ===== */
 function pairs(cards){
   const r=++run,picked=[];
-  while(picked.length<Math.min(6,cards.length)){const c=pick(cards,picked.map(x=>x.id));if(!picked.includes(c))picked.push(c)}
+  while(picked.length<Math.min(KID()?5:6,cards.length)){const c=pick(cards,picked.map(x=>x.id));if(!picked.includes(c))picked.push(c)}
   const b=body(),grid=mk('div','pairs-grid'),colA=mk('div','pairs-col'),colB=mk('div','pairs-col');
   grid.append(colA,colB);b.append(mk('p','game-hint','Выбери слово слева и его перевод справа'),grid);
   let selA=null,selB=null,left=picked.length,errors=0;const missed=new Set(),t0=Date.now();
@@ -2138,7 +2447,7 @@ function pairs(cards){
 }
 /* ===== вопрос с четырьмя вариантами (общий для игр) ===== */
 function ask(card,cards,box,onAnswer){
-  const opts=options(card,cards),row=mk('div','quiz-options');let done=false;
+  const opts=options(card,cards,KID()?3:4),row=mk('div','quiz-options');let done=false;
   opts.forEach(o=>{
     const b=mk('button','quiz-option',o);b.type='button';b.dataset.v=o;
     b.onclick=()=>{
@@ -2158,10 +2467,10 @@ function ask(card,cards,box,onAnswer){
 }
 /* ===== Падающие слова ===== */
 function fall(cards){
-  const r=++run;let lives=3,score=0,time=7000,streak=0,last=[];const missed=[];
+  const r=++run;let lives=KID()?5:3,score=0,time=KID()?10000:7000,streak=0,last=[];const missed=[];
   const b=body(),field=mk('div','fall-field'),word=mk('div','fall-word'),opts=mk('div','');
   field.append(word);b.append(field,opts);
-  const upd=()=>chips('Счёт '+score+'  серия '+streak,'Жизни '+'●'.repeat(lives)+'○'.repeat(Math.max(0,3-lives)));
+  const upd=()=>chips('Счёт '+score+'  серия '+streak,'Жизни '+'●'.repeat(lives)+'○'.repeat(Math.max(0,(KID()?5:3)-lives)));
   const next=async()=>{
     if(r!==run)return;
     if(lives<=0){
@@ -2175,7 +2484,7 @@ function fall(cards){
     const answered=async(ok)=>{
       if(over||r!==run)return;over=true;cancelAnimationFrame(raf);
       rec(card.id,ok);
-      if(ok){score++;streak++;time=Math.max(3200,time-180);word.classList.add('ok');if(streak%5===0&&lives<5){lives++;word.textContent=card.front+'  +1 жизнь'}}
+      if(ok){score++;streak++;time=Math.max(KID()?5500:3200,time-180);word.classList.add('ok');if(streak%5===0&&lives<5){lives++;word.textContent=card.front+'  +1 жизнь'}}
       else{lives--;streak=0;missed.push(card);word.classList.add('lost');word.textContent=card.front+' значит '+card.back}
       upd();await sleep(ok?350:1300);next();
     };
@@ -2248,18 +2557,18 @@ function crystals(cards){
   b.append(mk('div','game-hearts',hearts(3)));
   b.append(mk('p','game-line','Начнёшь с уровня '+cp+'. Лучший уровень '+unlocked));
   const rules=mk('div','game-rules');
-  ['Выполни задание уровня. Нужно собрать кристаллы нужного цвета и набрать очки','Задание видно над полем','Каждые 15 собранных кристалла дают вопрос со словом','Верный ответ даёт 3 хода и взрывает ряд','Ошибка отнимает 1 ход','Если задание не выполнено, ты теряешь сердце','Каждый пятый уровень дарит сердце'].forEach(t=>rules.append(mk('p','',t)));
+  ['Выполни задание уровня. Нужно собрать кристаллы нужного цвета и набрать очки','Задание видно над полем','Каждые '+(KID()?4:15)+' собранных кристаллов дают вопрос со словом','Верный ответ даёт 3 хода и взрывает ряд',''+(KID()?'За ошибку ничего не отнимается':'Ошибка отнимает 1 ход')+'','Если задание не выполнено, ты теряешь сердце','Каждый пятый уровень дарит сердце'].forEach(t=>rules.append(mk('p','',t)));
   b.append(rules);
   const go=mk('button','btn btn-primary','Начать уровень '+cp);go.onclick=()=>level(cp,3,cards);
   const row=mk('div','game-actions');row.append(go);b.append(row);
 }
 function level(lvl,heartsLeft,cards){
-  const r=++run,N=7,NEED=15,goal=900+250*(lvl-1);
+  const r=++run,N=7,NEED=KID()?4:15,goal=KID()?250+80*(lvl-1):900+250*(lvl-1);
   const COLORS=['красных','синих','зелёных','оранжевых','фиолетовых'];
-  const qn=lvl<3?1:lvl<7?2:3,qamt=Math.min(40,12+4*lvl);
+  const qn=KID()?(lvl<4?1:2):(lvl<3?1:lvl<7?2:3),qamt=KID()?Math.min(20,4+2*lvl):Math.min(40,12+4*lvl);
   const quest=shuffleArray([0,1,2,3,4]).slice(0,qn).map(t=>({t,need:qamt,have:0}));
   const allDone=()=>quest.every(q=>q.have>=q.need);
-  let moves=Math.max(10,15-Math.floor((lvl-1)/2)),score=0,energy=0,busy=true,sel=null,combo=1,asked=0,hintT=0;const missed=[],last=[];
+  let moves=KID()?Math.max(16,22-Math.floor((lvl-1)/3)):Math.max(10,15-Math.floor((lvl-1)/2)),score=0,energy=0,busy=true,sel=null,combo=1,asked=0,hintT=0;const missed=[],last=[];
   const b=body();
   const top=mk('div','crystal-top'),lv=mk('span','','Уровень '+lvl),hr=mk('span','hearts',hearts(heartsLeft));top.append(lv,hr);
   const gbar=mk('div','goal-bar'),gfill=mk('i'),gtxt=mk('span');gbar.append(gfill,gtxt);
@@ -2367,8 +2676,8 @@ function level(lvl,heartsLeft,cards){
     const box=mk('div','');overlay.append(box);
     ask(card,cards,box,(ok)=>{
       rec(card.id,ok);
-      if(!ok){missed.push(card);moves=Math.max(0,moves-1);hudUpdate()}
-      const info=mk('p','game-line',ok?'Верно! Тебе +3 хода и взрыв ряда':card.front+' значит '+card.back+'. Минус 1 ход');
+      if(!ok){missed.push(card);if(!KID()){moves=Math.max(0,moves-1);hudUpdate()}}
+      const info=mk('p','game-line',ok?'Верно! Тебе +3 хода и взрыв ряда':card.front+' значит '+card.back+(KID()?'':'. Минус 1 ход'));
       const go=mk('button','btn btn-primary','Играть');
       overlay.append(info,go);
       go.onclick=async()=>{
@@ -2443,7 +2752,7 @@ function setup(){
   sel.append(new Option('Все слова','all'));
   state.sets.forEach(s=>sel.append(new Option(s.name+' ('+state.cards.filter(c=>c.set===s.id).length+')',s.id)));
   if(cfg().set&&[...sel.options].some(o=>o.value===cfg().set))sel.value=cfg().set;
-  $g('gameSpeak').checked=!!cfg().speak;$g('gameSound').checked=!!cfg().sound;
+  if(KID()&&cfg().speak===undefined)cfg().speak=true;$g('gameSpeak').checked=!!cfg().speak;$g('gameSound').checked=!!cfg().sound;
 }
 $g('gameSet').addEventListener('change',()=>{cfg().set=$g('gameSet').value;save()});
 $g('gameSpeak').addEventListener('change',()=>{cfg().speak=$g('gameSpeak').checked;save();if(cfg().speak)say('Hello')});
@@ -2453,6 +2762,222 @@ $g('gameBack').addEventListener('click',showMenu);
 $g('openGames').addEventListener('click',()=>{switchView('games');setup();showMenu();document.querySelector('.mobile-nav [data-view=home]').classList.add('active')});
 document.querySelectorAll('.nav-btn').forEach(b=>b.addEventListener('click',stop));
 window.slovarGames={open,setup,crystals:()=>crystals.api};
+})();
+</script>
+<script>
+/* ===== Лес концентрации ===== */
+(()=>{
+const $f=id=>document.getElementById(id);
+const mk=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
+const KEY='slovar_forest_run',api={grace:20000};
+let run=null,timer=0,wake=null;
+const cfg=()=>(state.settings.forest||=[]);
+const PAL=[['#3f9f4a','#5fbf63','#86d98a'],['#2f7d4a','#3f9a5c','#5cb878'],['#f08fb0','#f6a9c4','#fbc9db'],['#d9541e','#ef7d22','#f5a623']];
+function tree(kind,p,dead){
+  const c=PAL[kind%4],s=Math.max(.18,Math.min(1,.18+.82*p));
+  let g='';
+  if(dead){
+    g=`<rect x="46" y="46" width="8" height="42" rx="2" fill="#8a7566"/><path d="M50 62 36 48M50 56 66 42M50 70 38 62" stroke="#8a7566" stroke-width="4" stroke-linecap="round"/>`;
+  }else if(p<.1){
+    g=`<ellipse cx="50" cy="86" rx="9" ry="4" fill="#9a7b4f"/><circle cx="50" cy="82" r="3" fill="#6b4f2a"/>`;
+  }else{
+    const trunk=`<rect x="46" y="${kind===1?66:48}" width="8" height="${kind===1?22:40}" rx="2" fill="#8d6238"/>`;
+    let crown='';
+    if(kind===1)crown=`<polygon points="50,8 72,42 28,42" fill="${c[2]}"/><polygon points="50,24 78,60 22,60" fill="${c[1]}"/><polygon points="50,42 84,78 16,78" fill="${c[0]}"/>`;
+    else crown=`<circle cx="34" cy="50" r="16" fill="${c[0]}"/><circle cx="66" cy="50" r="16" fill="${c[0]}"/><circle cx="50" cy="36" r="23" fill="${c[1]}"/><circle cx="42" cy="30" r="9" fill="${c[2]}" opacity=".8"/>`;
+    g=trunk+crown;
+  }
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="90" rx="30" ry="5" fill="rgba(60,90,50,.18)"/><g transform="translate(50 88) scale(${s}) translate(-50 -88)">${g}</g></svg>`;
+}
+const mmss=ms=>{const t=Math.max(0,Math.ceil(ms/1000));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+const minutes=()=>Number((state.settings.forestMin)||25);
+function renderHome(){
+  $f('forestMinBtns').querySelectorAll('button').forEach(b=>b.classList.toggle('active',Number(b.dataset.min)===minutes()));
+  $f('forestPreview').innerHTML=tree(0,1);
+  const list=cfg(),ok=list.filter(t=>t.ok),day=new Date();day.setHours(0,0,0,0);
+  $f('forestStats').textContent='Деревьев '+ok.length+'. Минут учёбы '+ok.reduce((a,t)=>a+t.m,0)+'. Сегодня '+ok.filter(t=>t.d>=day.getTime()).length;
+  const root=$f('forestGarden');root.innerHTML='';
+  if(!list.length){root.append(mk('p','field-hint','Лес пока пустой. Посади первое дерево'));return}
+  list.slice().reverse().slice(0,60).forEach(t=>{const d=mk('div','garden-tree');d.innerHTML=tree(t.k||0,1,!t.ok);d.title=(t.ok?'Выросло, ':'Засохло, ')+t.m+' мин';root.append(d)});
+}
+async function lock(){try{if(navigator.wakeLock&&!wake)wake=await navigator.wakeLock.request('screen');if(wake)wake.addEventListener('release',()=>{wake=null})}catch(e){wake=null}}
+function unlock(){try{wake&&wake.release()}catch(e){}wake=null}
+function persist(){try{if(run)localStorage.setItem(KEY,JSON.stringify({...run,seen:Date.now()}));else localStorage.removeItem(KEY)}catch(e){}}
+function activeView(){return $f('forest').classList.contains('active')}
+function draw(){
+  if(!run)return;
+  const now=Date.now(),total=run.end-run.start,p=Math.min(1,(now-run.start)/total);
+  $f('forestRunTree').innerHTML=tree(run.kind,p);
+  $f('forestRunTime').textContent=mmss(run.end-now);
+  $f('forestPillTree').innerHTML=tree(run.kind,p);
+  $f('forestPillTime').textContent=mmss(run.end-now);
+  $f('forestPill').classList.toggle('hide',activeView());
+}
+function tick(){
+  if(!run)return;
+  const now=Date.now();
+  if(run.hiddenAt&&now-run.hiddenAt>api.grace)return end(false);
+  if(now>=run.end)return end(true);
+  persist();draw();
+}
+function end(ok){
+  clearInterval(timer);timer=0;unlock();
+  const r=run;run=null;persist();
+  $f('forestPill').classList.add('hide');
+  cfg().push({d:Date.now(),m:r.min,ok,k:r.kind});save();
+  $f('forestStart').classList.add('hide');$f('forestRun').classList.add('hide');$f('forestResult').classList.remove('hide');
+  $f('forestResultTree').innerHTML=tree(r.kind,1,!ok);
+  $f('forestResultTitle').textContent=ok?'Дерево выросло':'Дерево засохло';
+  $f('forestResultText').textContent=ok?'Ты занималась '+r.min+' минут и ничего не отвлекало. Дерево уже в твоём лесу':'Ты вышла из приложения или сдалась. Такое бывает, посади новое дерево';
+  if(ok)try{navigator.vibrate&&navigator.vibrate([80,60,80])}catch(e){}
+  renderHome();
+  if(!activeView())openForest();
+}
+function plant(min,ms){
+  if(run)return;
+  const dur=ms||min*60000;
+  run={start:Date.now(),end:Date.now()+dur,min,kind:Math.floor(Math.random()*4),hiddenAt:0};
+  $f('forestStart').classList.add('hide');$f('forestResult').classList.add('hide');$f('forestRun').classList.remove('hide');
+  lock();persist();draw();clearInterval(timer);timer=setInterval(tick,1000);
+}
+function resume(){
+  let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+  if(!saved)return;
+  run={start:saved.start,end:saved.end,min:saved.min,kind:saved.kind,hiddenAt:0};
+  if(Date.now()-saved.seen>api.grace)return end(false);
+  if(Date.now()>=run.end)return end(true);
+  $f('forestStart').classList.add('hide');$f('forestRun').classList.remove('hide');lock();draw();timer=setInterval(tick,1000);
+}
+function openForest(){
+  switchView('forest');document.querySelector('.mobile-nav [data-view=home]').classList.add('active');
+  if(run){$f('forestStart').classList.add('hide');$f('forestResult').classList.add('hide');$f('forestRun').classList.remove('hide');draw()}
+  else if($f('forestResult').classList.contains('hide')){$f('forestStart').classList.remove('hide');$f('forestRun').classList.add('hide')}
+  renderHome();$f('forestPill').classList.add('hide');
+}
+document.addEventListener('visibilitychange',()=>{
+  if(!run)return;
+  if(document.hidden){run.hiddenAt=Date.now();persist()}
+  else{
+    const away=run.hiddenAt?Date.now()-run.hiddenAt:0;
+    if(away>api.grace)return end(false);
+    run.hiddenAt=0;lock();tick();
+  }
+});
+$f('forestMinBtns').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{state.settings.forestMin=Number(b.dataset.min);save();renderHome()}));
+$f('forestPlant').addEventListener('click',()=>plant(minutes()));
+$f('forestGiveUp').addEventListener('click',()=>{if(confirm('Сдаться? Дерево засохнет.'))end(false)});
+$f('forestAgain').addEventListener('click',()=>{$f('forestResult').classList.add('hide');$f('forestStart').classList.remove('hide');renderHome()});
+$f('forestPill').addEventListener('click',openForest);
+$f('openForest').addEventListener('click',()=>{$f('forestResult').classList.add('hide');openForest()});
+document.querySelectorAll('.nav-btn').forEach(b=>b.addEventListener('click',()=>{if(run)setTimeout(draw,0)}));
+resume();
+api.plant=plant;api.state=()=>run;
+window.slovarForest=api;
+})();
+</script>
+<script>
+/* ===== Детский режим и учёт занятий ===== */
+(()=>{
+const $k=id=>document.getElementById(id);
+const mk=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
+const iso=t=>new Date(t).toLocaleDateString('sv');
+const isKid=()=>state.settings.mode==='kid';
+const ADULT=['create','add','stress'],KIDNAV=['games','forest'];
+const PRAISE=['Молодец!','Отлично!','Супер!','Так держать!','Класс!','Ты умница!','Вот это да!'],SOFT=['Ничего страшного','Попробуем ещё раз','Ты справишься','Запоминай и дальше'];
+const MASCOT='<svg viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy="110" rx="34" ry="6" fill="rgba(0,0,0,.12)"/><path d="M60 16c28 0 46 20 46 46 0 28-18 46-46 46S14 90 14 62C14 36 32 16 60 16z" fill="#ffc83d"/><circle cx="42" cy="58" r="10" fill="#fff"/><circle cx="78" cy="58" r="10" fill="#fff"/><circle cx="44" cy="60" r="5" fill="#2b2250"/><circle cx="80" cy="60" r="5" fill="#2b2250"/><path d="M44 78q16 14 32 0" stroke="#2b2250" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="31" cy="74" r="6" fill="#ff9aa8" opacity=".7"/><circle cx="89" cy="74" r="6" fill="#ff9aa8" opacity=".7"/><path d="M60 16c-4-8 2-13 7-11" stroke="#3aa04a" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="70" cy="7" rx="9" ry="4.5" fill="#4fc35e" transform="rotate(-20 70 7)"/></svg>';
+/* активность: сколько секунд ребёнок реально сидел в приложении */
+let last=Date.now(),acc=0;
+['pointerdown','keydown','touchstart','scroll'].forEach(e=>addEventListener(e,()=>{last=Date.now()},{passive:true}));
+setInterval(()=>{
+  if(!isKid()||document.hidden||Date.now()-last>60000)return;
+  acc+=5;
+  if(acc>=30){
+    const a=state.settings.activity||={},k=iso(Date.now());a[k]=(a[k]||0)+acc;acc=0;
+    Object.keys(a).sort().slice(0,-60).forEach(x=>delete a[x]);save();renderKidHome();
+  }
+},5000);
+/* статистика для учителя */
+function todayWords(){
+  const k=iso(Date.now()),ids=new Set();
+  state.reviews.forEach(r=>{if(iso(r.at)===k&&r.kind!=='again')ids.add(r.id)});return ids.size;
+}
+window.kidStats=function(){
+  const days={};
+  state.reviews.forEach(r=>{const k=iso(r.at),d=days[k]||(days[k]={n:0,ok:0,w:new Set()});d.n++;if(r.kind!=='again')d.ok++;d.w.add(r.id)});
+  const act=state.settings.activity||{};
+  Object.keys(act).forEach(k=>{(days[k]||(days[k]={n:0,ok:0,w:new Set()})).sec=act[k]});
+  const out={};
+  Object.keys(days).sort().slice(-30).forEach(k=>{const d=days[k];out[k]={n:d.n,ok:d.ok,w:d.w.size,sec:d.sec||0}});
+  let streak=0;const day=new Date();if(!out[iso(day)]||!out[iso(day)].n)day.setDate(day.getDate()-1);
+  while(out[iso(day)]&&out[iso(day)].n){streak++;day.setDate(day.getDate()-1)}
+  const hard=state.cards.filter(c=>c.wrong>0).sort((a,b)=>b.wrong/(b.seen||1)-a.wrong/(a.seen||1)||b.wrong-a.wrong).slice(0,12).map(c=>({f:c.front,b:c.back,wr:c.wrong,s:c.seen}));
+  return {updated:Date.now(),days:out,streak,stars:state.settings.kidStars||0,
+    totals:{cards:state.cards.length,seen:state.cards.filter(c=>c.seen>0).length,learned:state.cards.filter(c=>c.step>=3).length},hard};
+};
+/* главный экран ребёнка */
+function renderKidHome(){
+  const box=$k('kidHome');if(!box)return;
+  if(!isKid()){box.innerHTML='';return}
+  const goal=Number(state.settings.kidGoal)||10,done=todayWords(),pct=Math.min(100,done/goal*100),st=window.kidStats();
+  box.innerHTML='';
+  const top=mk('div','kid-top'),m=mk('div','kid-mascot');m.innerHTML=MASCOT;
+  const bubble=mk('div','kid-bubble',done>=goal?'Ура! Цель на сегодня выполнена!':done?'Ещё чуть-чуть, у тебя получается!':'Привет! Давай выучим сегодня '+goal+' слов');
+  top.append(m,bubble);box.append(top);
+  const bar=mk('div','kid-bar'),fill=mk('i');fill.style.width=pct+'%';bar.append(fill,mk('span','','Сегодня '+done+' из '+goal));box.append(bar);
+  const chips=mk('div','kid-chips');chips.append(mk('span','kid-chip','⭐ '+(state.settings.kidStars||0)),mk('span','kid-chip','🔥 '+st.streak+' дн'));box.append(chips);
+  const go=mk('button','btn btn-primary kid-go','Учить слова');go.type='button';go.onclick=startKid;box.append(go);
+}
+function startKid(){
+  const cnt=id=>state.cards.filter(c=>c.set===id).length;
+  const sets=state.sets.filter(s=>cnt(s.id)),teacher=sets.find(s=>s.id==='s_teacher');
+  const pick=teacher||sets.sort((a,b)=>cnt(b.id)-cnt(a.id))[0];
+  if(!pick){toast('Пока нет слов. Попроси учителя добавить');return}
+  startStudy(pick.id);
+}
+/* похвала */
+function toast(text,big){
+  const t=mk('div','kid-toast'+(big?' big':''),text);document.body.append(t);
+  t.animate([{transform:'translate(-50%,20px) scale(.7)',opacity:0},{transform:'translate(-50%,0) scale(1.05)',opacity:1,offset:.2},{transform:'translate(-50%,0) scale(1)',opacity:1,offset:.8},{transform:'translate(-50%,-20px)',opacity:0}],{duration:big?2400:1100}).onfinish=()=>t.remove();
+}
+function burst(n){
+  const em=['⭐','✨','🌟','🎈'];
+  for(let i=0;i<n;i++){
+    const e=mk('span','kid-burst',em[i%em.length]);e.style.left=(20+Math.random()*60)+'%';document.body.append(e);
+    const dx=(Math.random()-.5)*160;
+    e.animate([{transform:'translate(0,0) scale(.5)',opacity:1},{transform:`translate(${dx}px,-${160+Math.random()*160}px) scale(1.3)`,opacity:0}],{duration:900+Math.random()*500,easing:'ease-out'}).onfinish=()=>e.remove();
+  }
+}
+window.kidReact=function(ok){
+  if(!isKid())return;
+  if(!ok){toast(SOFT[Math.floor(Math.random()*SOFT.length)]);return}
+  state.settings.kidStars=(state.settings.kidStars||0)+1;
+  toast(PRAISE[Math.floor(Math.random()*PRAISE.length)]);burst(5);
+  const k=iso(Date.now()),goal=Number(state.settings.kidGoal)||10,days=state.settings.kidGoalDays||={};
+  if(!days[k]&&todayWords()+1>=goal){
+    days[k]=1;state.settings.kidStars+=10;Object.keys(days).sort().slice(0,-60).forEach(x=>delete days[x]);
+    setTimeout(()=>{toast('Цель на сегодня выполнена! +10 звёзд',true);burst(22);try{navigator.vibrate&&navigator.vibrate([80,60,80,60,120])}catch(e){}},700);
+  }
+  save();setTimeout(renderKidHome,100);
+};
+window.toastKid=toast;
+/* переключение режима */
+window.applyMode=function(){
+  const kid=isKid();
+  document.body.classList.toggle('kid',kid);
+  document.querySelectorAll('.nav-btn').forEach(b=>{
+    const v=b.dataset.view;
+    if(ADULT.includes(v))b.style.display=kid?'none':'';
+    if(KIDNAV.includes(v))b.style.display=kid?'':'none';
+  });
+  if(kid&&state.settings.kidGoal===undefined)state.settings.kidGoal=10;
+  renderKidHome();
+};
+document.querySelectorAll('.nav-btn[data-view=games],.nav-btn[data-view=forest]').forEach(b=>b.addEventListener('click',()=>{
+  setTimeout(()=>{$k(b.dataset.view==='games'?'openGames':'openForest').click();
+    setTimeout(()=>{document.querySelectorAll('.nav-btn').forEach(x=>x.classList.toggle('active',x.dataset.view===b.dataset.view))},0)},0);
+}));
+const ro=renderLibrary;renderLibrary=function(){ro.apply(this,arguments);renderKidHome()};
+applyMode();
 })();
 </script>
 <script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
