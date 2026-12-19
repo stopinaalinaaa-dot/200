@@ -720,7 +720,8 @@ body.kid .btn{border-radius:22px!important;font-weight:900!important;font-size:1
 body.kid .btn-primary{background:linear-gradient(#ffa24d,#ff7a2f)!important;color:#fff!important;border:0!important;box-shadow:0 5px 0 #d4531a!important}
 body.kid .btn-primary:active{transform:translateY(3px);box-shadow:0 2px 0 #d4531a!important}
 body.kid .btn-soft{background:#fff0e2!important;color:#c2410c!important;border:2px solid #ffd2a8!important}
-body.kid .mobile-nav{grid-template-columns:repeat(3,1fr)!important;border-radius:30px!important;border:3px solid #ffd9a8!important;background:#fff!important}
+body.kid .forest-pill{display:none!important}
+body.kid .mobile-nav{grid-template-columns:repeat(2,1fr)!important;border-radius:30px!important;border:3px solid #ffd9a8!important;background:#fff!important}
 body.kid .nav-btn.active{background:#ff7a2f!important;color:#fff!important}
 body.kid .part-chip.active{background:#ff7a2f!important;border-color:#ff7a2f!important}
 body.kid .quiz-option,body.kid .pair-tile{border-width:3px;border-radius:22px;font-size:19px;min-height:72px}
@@ -771,7 +772,7 @@ body.kid .account-btn{border-radius:99px}
         <span class="count-chip" id="libraryCount">0 элементов</span>
       </div>
       <div class="panel game-entry adult-only"><div><h3>Мои ученики</h3><p>Добавляй слова и смотри успехи</p></div><button class="btn btn-primary" type="button" id="openStudents">Открыть</button></div>
-      <div class="panel game-entry"><div><h3>Лес</h3><p>Посади дерево и учись без отвлечений</p></div><button class="btn btn-primary" type="button" id="openForest">Посадить</button></div>
+      <div class="panel game-entry adult-only"><div><h3>Лес</h3><p>Посади дерево и учись без отвлечений</p></div><button class="btn btn-primary" type="button" id="openForest">Посадить</button></div>
       <div class="panel game-entry"><div><h3>Играть</h3><p>Кристаллы, падающие слова и другие игры</p></div><button class="btn btn-primary" type="button" id="openGames">Играть</button></div>
       <div class="panel">
         <div class="toolbar">
@@ -2048,7 +2049,6 @@ dialog.account h3{margin:0 0 10px}
       <p>Код для учителя <b id="kidCode" style="letter-spacing:2px;font-size:20px"></b></p>
       <div class="field-group"><label class="field-label" for="kidName">Как тебя зовут</label><input class="field" id="kidName" autocomplete="off"></div>
       <p class="field-hint" id="kidTeacher"></p>
-      <button class="btn btn-plain btn-small hide" type="button" id="kidUnlink">Отключить учителя</button>
     </div>
     <div class="form-actions"><button class="btn btn-danger" type="button" id="authLogout">Выйти</button></div>
   </div>
@@ -2116,7 +2116,7 @@ if(FIREBASE_CONFIG){
       state=data.state;for(const key of ['folders','sets','cards','reviews'])state[key]||=[];state.settings||={dailyNew:10,remTime:'19:00'};
       stressCards=data.stress||[];save();saveStress();applying=false;
       if(current)current=state.cards.find(c=>c.id===current.id)||null;
-      fillFolderSelect();fillSetSelect();renderStats();updateStressCount();window.applyMode&&applyMode();$('modeNow')&&($('modeNow').textContent=kidMode()?'Детский':'Взрослый');
+      fillFolderSelect();fillSetSelect();renderStats();updateStressCount();window.applyMode&&applyMode();$('modeNow')&&($('modeNow').textContent=kidMode()?'Детский':'Взрослый');$('modeSwitch')&&$('modeSwitch').classList.toggle('hide',kidMode());
       if(!$('libraryScreen').classList.contains('hide'))renderLibrary();
       else if(!$('moduleDetail').classList.contains('hide'))showModuleDetail();
       if($('stress').classList.contains('active')&&!$('stressListPanel').classList.contains('hide'))renderStressList();
@@ -2172,7 +2172,6 @@ if(FIREBASE_CONFIG){
       const box=$('kidBox');box.classList.toggle('hide',!d);if(!d)return;
       $('kidCode').textContent=d.code;$('kidName').value=state.settings.kidName||d.name||'';
       $('kidTeacher').textContent=d.teacherUid?'Учитель подключён':'Учитель пока не подключён';
-      $('kidUnlink').classList.toggle('hide',!d.teacherUid);
     }
     function pullAssigned(d){
       const list=d.assigned||[];let changed=false;
@@ -2203,14 +2202,11 @@ if(FIREBASE_CONFIG){
       }catch(e){console.warn(e)}
     }
     $('kidName').addEventListener('change',()=>{state.settings.kidName=$('kidName').value.trim();save();lastPush=0});
-    $('kidUnlink').onclick=async()=>{
-      if(!confirm('Отключить учителя? Он перестанет видеть твои успехи.'))return;
-      try{await F.updateDoc(kidRef(user.uid),{teacherUid:null});msg('Учитель отключён.');afterSync()}catch(e){msg('Не получилось отключить.')}
-    };
     $('modeSwitch').onclick=()=>{
+      if(kidMode())return;
       const toKid=!kidMode();
       if(!confirm(toKid?'Включить детский режим?':'Включить взрослый режим?'))return;
-      state.settings.mode=toKid?'kid':'adult';save();applyMode();$('modeNow').textContent=toKid?'Детский':'Взрослый';afterSync();
+      state.settings.mode=toKid?'kid':'adult';save();applyMode();$('modeNow').textContent=toKid?'Детский':'Взрослый';$('modeSwitch').classList.toggle('hide',toKid);afterSync();
     };
     /* учитель */
     const students=()=>state.settings.students||(state.settings.students=[]);
@@ -2229,10 +2225,10 @@ if(FIREBASE_CONFIG){
         const c=await F.getDoc(F.doc(db,'codes',code));
         if(!c.exists()){ST('Такого кода нет. Проверь буквы и цифры.');return}
         const uid=c.data().kid;
-        if(students().some(s=>s.uid===uid)){ST('Этот ученик уже добавлен.');return}
         await F.updateDoc(kidRef(uid),{teacherUid:user.uid,claim:code});
-        const snap=await F.getDoc(kidRef(uid));
-        students().push({uid,name:snap.data().name||'Ученик'});save();$('stuCode').value='';ST('Ученик добавлен.');showStuList();
+        const snap=await F.getDoc(kidRef(uid)),nm=snap.data().name||'Ученик',old=students().find(s=>s.uid===uid);
+        if(old)old.name=nm;else students().push({uid,name:nm});
+        save();$('stuCode').value='';ST(old?'Ученик снова подключён.':'Ученик добавлен.');showStuList();
       }catch(e){console.warn(e);ST(e.code==='permission-denied'?'Не получилось. Возможно, у ученика уже есть другой учитель, или не обновлены правила Firebase.':'Не получилось: '+(e.code||e.message))}
     };
     let curKid=null,curData=null;
@@ -2302,7 +2298,7 @@ if(FIREBASE_CONFIG){
     A.onAuthStateChanged(auth,u=>{
       user=u;button.textContent=u?'Аккаунт':'Войти';
       $('authForm').classList.toggle('hide',!!u);$('authProfile').classList.toggle('hide',!u);
-      $('authWho').textContent=u?u.email:'';$('modeNow').textContent=kidMode()?'Детский':'Взрослый';if(!u)showKidBox(null);
+      $('authWho').textContent=u?u.email:'';$('modeNow').textContent=kidMode()?'Детский':'Взрослый';$('modeSwitch').classList.toggle('hide',kidMode());if(!u)showKidBox(null);
       if(u){msg('Загружаю слова…');sync()}
     });
     addEventListener('online',sync);
@@ -2883,7 +2879,7 @@ const $k=id=>document.getElementById(id);
 const mk=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
 const iso=t=>new Date(t).toLocaleDateString('sv');
 const isKid=()=>state.settings.mode==='kid';
-const ADULT=['create','add','stress'],KIDNAV=['games','forest'];
+const ADULT=['create','add','stress','forest'],KIDNAV=['games'];
 const PRAISE=['Молодец!','Отлично!','Супер!','Так держать!','Класс!','Ты умница!','Вот это да!'],SOFT=['Ничего страшного','Попробуем ещё раз','Ты справишься','Запоминай и дальше'];
 const MASCOT='<svg viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy="110" rx="34" ry="6" fill="rgba(0,0,0,.12)"/><path d="M60 16c28 0 46 20 46 46 0 28-18 46-46 46S14 90 14 62C14 36 32 16 60 16z" fill="#ffc83d"/><circle cx="42" cy="58" r="10" fill="#fff"/><circle cx="78" cy="58" r="10" fill="#fff"/><circle cx="44" cy="60" r="5" fill="#2b2250"/><circle cx="80" cy="60" r="5" fill="#2b2250"/><path d="M44 78q16 14 32 0" stroke="#2b2250" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="31" cy="74" r="6" fill="#ff9aa8" opacity=".7"/><circle cx="89" cy="74" r="6" fill="#ff9aa8" opacity=".7"/><path d="M60 16c-4-8 2-13 7-11" stroke="#3aa04a" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="70" cy="7" rx="9" ry="4.5" fill="#4fc35e" transform="rotate(-20 70 7)"/></svg>';
 /* активность: сколько секунд ребёнок реально сидел в приложении */
