@@ -721,6 +721,7 @@ body.kid .btn-primary{background:linear-gradient(#ffa24d,#ff7a2f)!important;colo
 body.kid .btn-primary:active{transform:translateY(3px);box-shadow:0 2px 0 #d4531a!important}
 body.kid .btn-soft{background:#fff0e2!important;color:#c2410c!important;border:2px solid #ffd2a8!important}
 body.kid .forest-pill{display:none!important}
+body.kid .word-actions,body.kid #addWordToModule,body.kid #moduleMenuButton,body.kid #moduleActionsPanel,body.kid #wordEditor,body.kid #folderSettingsButton,body.kid #folderActionsPanel,body.kid #wordSort{display:none!important}
 body.kid .mobile-nav{grid-template-columns:repeat(2,1fr)!important;border-radius:30px!important;border:3px solid #ffd9a8!important;background:#fff!important}
 body.kid .nav-btn.active{background:#ff7a2f!important;color:#fff!important}
 body.kid .part-chip.active{background:#ff7a2f!important;border-color:#ff7a2f!important}
@@ -939,7 +940,7 @@ body.kid .account-btn{border-radius:99px}
     <div class="hide" id="stuDetail">
       <button class="back-btn" type="button" id="stuBack">← Ученики</button>
       <div class="panel">
-        <div class="panel-head"><div><h3 id="stuName"></h3><p id="stuUpdated"></p></div><button class="btn btn-plain btn-small" type="button" id="stuRefresh">Обновить</button></div>
+        <div class="panel-head"><div><h3 id="stuName"></h3><p id="stuUpdated"></p></div><button class="btn btn-plain btn-small" type="button" id="stuRefresh">Обновить</button> <button class="btn btn-danger btn-small" type="button" id="stuRemove">Удалить ученика</button></div>
         <span class="stu-badge" id="stuBadge"></span>
         <div class="stu-tiles" id="stuTiles"></div>
         <h4 class="game-sub">Последние 14 дней</h4>
@@ -1173,8 +1174,8 @@ document.querySelectorAll('[data-filter]').forEach(button=>button.addEventListen
 $('librarySearch').addEventListener('input',renderLibrary);
 $('backFolders').addEventListener('click',()=>{openFolder=null;renderLibrary()});
 $('folderSettingsButton').addEventListener('click',()=>$('folderActionsPanel').classList.toggle('hide'));
-$('renameFolder').addEventListener('click',()=>{const folder=state.folders.find(item=>item.id===openFolder);if(!folder)return;const name=prompt('Новое название папки:',folder.name);if(name&&name.trim()){folder.name=name.trim();save();renderLibrary()}});
-$('deleteFolder').addEventListener('click',()=>{
+$('renameFolder').addEventListener('click',()=>{if(state.settings.mode==='kid')return;const folder=state.folders.find(item=>item.id===openFolder);if(!folder)return;const name=prompt('Новое название папки:',folder.name);if(name&&name.trim()){folder.name=name.trim();save();renderLibrary()}});
+$('deleteFolder').addEventListener('click',()=>{if(state.settings.mode==='kid')return;
   const folder=state.folders.find(item=>item.id===openFolder);
   if(!folder)return;
   const contained=state.sets.filter(set=>set.folderId===folder.id).length;
@@ -1261,7 +1262,7 @@ document.addEventListener('click',event=>{
     button.setAttribute('aria-expanded','false');
   }
 });
-$('moveModule').addEventListener('click',()=>{
+$('moveModule').addEventListener('click',()=>{if(state.settings.mode==='kid')return;
   const module=state.sets.find(set=>set.id===selectedModule);
   if(!module)return;
   const folders=state.folders||[];
@@ -1286,12 +1287,12 @@ $('moveModule').addEventListener('click',()=>{
   $('moduleActionsPanel').classList.add('hide');
   showLibrary();
 });
-$('renameModule').addEventListener('click',()=>{
+$('renameModule').addEventListener('click',()=>{if(state.settings.mode==='kid')return;
   const module=state.sets.find(set=>set.id===selectedModule);if(!module)return;
   const name=prompt('Новое название модуля:',module.name);
   if(name&&name.trim()){module.name=name.trim();save();showModuleDetail()}
 });
-$('deleteModule').addEventListener('click',()=>{
+$('deleteModule').addEventListener('click',()=>{if(state.settings.mode==='kid')return;
   const module=state.sets.find(set=>set.id===selectedModule);if(!module)return;
   if(!confirm('Удалить только модуль «'+module.name+'» и его карточки? Остальные модули и папки останутся без изменений.'))return;
   state.cards=state.cards.filter(card=>card.set!==module.id);state.sets=state.sets.filter(set=>set.id!==module.id);
@@ -1310,18 +1311,18 @@ function renderModuleWords(){
     const actions=document.createElement('div');actions.className='word-actions';
     const edit=document.createElement('button');edit.type='button';edit.className='icon-btn';edit.setAttribute('aria-label','Редактировать карточку');edit.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m14 5 5 5M4 20l4-.8L19 8a2.1 2.1 0 0 0-3-3L5 16z"/></svg>';edit.addEventListener('click',()=>openWordEditor(card));
     const remove=document.createElement('button');remove.type='button';remove.className='icon-btn delete-word-btn';remove.setAttribute('aria-label','Удалить карточку');remove.title='Удалить слово';remove.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 14h10l1-14M9 7V4h6v3"/></svg>';
-    remove.onclick=(event)=>{event.preventDefault();event.stopPropagation();if(!window.confirm('Удалить слово «'+card.front+'»?'))return;state.cards=state.cards.filter(item=>item.id!==card.id);sessionQueue=sessionQueue.filter(id=>id!==card.id);save();showModuleDetail()};
+    remove.onclick=(event)=>{if(state.settings.mode==='kid')return;event.preventDefault();event.stopPropagation();if(!window.confirm('Удалить слово «'+card.front+'»?'))return;state.cards=state.cards.filter(item=>item.id!==card.id);sessionQueue=sessionQueue.filter(id=>id!==card.id);save();showModuleDetail()};
     actions.append(edit,remove);row.append(copy,actions);list.append(row);
   });
 }
 let editingWordId=null;
-function openWordEditor(card=null){
+function openWordEditor(card=null){if(state.settings.mode==='kid')return;
   editingWordId=card?.id||null;$('wordEditorTitle').textContent=card?'Редактировать карточку':'Новая карточка';
   $('wordOriginal').value=card?.front||'';$('wordTranslation').value=card?.back||'';$('wordExample').value=card?.example||'';$('wordEditor').classList.remove('hide');$('wordOriginal').focus();
 }
 $('addWordToModule').addEventListener('click',()=>openWordEditor());
 $('cancelWord').addEventListener('click',()=>$('wordEditor').classList.add('hide'));
-$('saveWord').addEventListener('click',()=>{
+$('saveWord').addEventListener('click',()=>{if(state.settings.mode==='kid')return;
   const front=$('wordOriginal').value.trim(),back=$('wordTranslation').value.trim(),example=$('wordExample').value.trim();
   if(!front||!back){alert('Заполни оба поля: слово и перевод.');return}
   if(editingWordId){const card=state.cards.find(item=>item.id===editingWordId);if(card){card.front=front;card.back=back;card.example=example}}
@@ -2281,6 +2282,11 @@ if(FIREBASE_CONFIG){
         await F.updateDoc(kidRef(curKid),{assigned:a});curData.assigned=a;renderKid();
       }catch(e){ST('Не получилось удалить.')}
     }
+    $('stuRemove').onclick=async()=>{
+      if(!confirm('Удалить ученика из своего списка?'))return;
+      try{await F.updateDoc(kidRef(curKid),{teacherUid:null})}catch(e){console.warn(e)}
+      state.settings.students=students().filter(x=>x.uid!==curKid);save();curKid=null;ST('Ученик удалён. Чтобы добавить снова, введи его код.');showStuList();
+    };
     $('stuBack').onclick=showStuList;
     $('stuRefresh').onclick=async()=>{ST('Обновляю…');try{await loadKid();ST('')}catch(e){ST('Не получилось обновить.')}};
     $('stuAddOne').onclick=async()=>{
