@@ -908,7 +908,8 @@ body.kid .account-btn{border-radius:99px}
       <div class="tree-picker" id="forestPicker" role="group" aria-label="Выбери дерево"></div>
       <div class="field-group" style="max-width:260px;margin:0 auto 14px"><label class="field-label" for="forestMinSel" style="text-align:center">Сколько минут растёт дерево</label><select class="field" id="forestMinSel"></select></div>
       <button class="btn btn-primary stress-wide" type="button" id="forestPlant">Посадить дерево</button>
-      <p class="field-hint">Пока дерево растёт, можно учить слова и играть здесь. Если выйти из приложения больше чем на 20 секунд, дерево засохнет. Включи на телефоне режим «Не беспокоить», чтобы ничего не отвлекало.</p>
+      <label class="game-check" style="justify-content:center;margin:0 0 10px"><input type="checkbox" id="forestStrict"> <span>Строгий режим: дерево засохнет, если выйти из приложения</span></label>
+      <p class="field-hint">Пока дерево растёт, можно учить слова и играть здесь. Если выключить экран или свернуть приложение, дерево продолжит расти, а время идёт само. В строгом режиме выход из приложения больше чем на 20 секунд сушит дерево.</p>
     </div>
     <div class="panel hide" id="forestRun">
       <div class="forest-tree big" id="forestRunTree"></div>
@@ -2873,6 +2874,7 @@ window.slovarGames={open,setup,crystals:()=>crystals.api};
 const $f=id=>document.getElementById(id);
 const mk=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
 const KEY='slovar_forest_run',api={grace:20000};
+const grace=()=>state.settings.forestStrict?api.grace:Infinity;
 let run=null,timer=0,wake=null;
 const cfg=()=>(state.settings.forest||=[]);
 let SV=0;
@@ -3003,7 +3005,7 @@ function draw(){
 function tick(){
   if(!run)return;
   const now=Date.now();
-  if(run.hiddenAt&&now-run.hiddenAt>api.grace)return end(false);
+  if(run.hiddenAt&&now-run.hiddenAt>grace())return end(false);
   if(now>=run.end)return end(true);
   persist();draw();
 }
@@ -3031,7 +3033,7 @@ function resume(){
   let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
   if(!saved)return;
   run={start:saved.start,end:saved.end,min:saved.min,kind:saved.kind,hiddenAt:0};
-  if(Date.now()-saved.seen>api.grace)return end(false);
+  if(Date.now()-saved.seen>grace())return end(false);
   if(Date.now()>=run.end)return end(true);
   $f('forestStart').classList.add('hide');$f('forestRun').classList.remove('hide');lock();draw();timer=setInterval(tick,1000);
 }
@@ -3046,10 +3048,12 @@ document.addEventListener('visibilitychange',()=>{
   if(document.hidden){run.hiddenAt=Date.now();persist()}
   else{
     const away=run.hiddenAt?Date.now()-run.hiddenAt:0;
-    if(away>api.grace)return end(false);
+    if(away>grace())return end(false);
     run.hiddenAt=0;lock();tick();
   }
 });
+$f('forestStrict').checked=!!state.settings.forestStrict;
+$f('forestStrict').addEventListener('change',()=>{state.settings.forestStrict=$f('forestStrict').checked;save()});
 $f('forestMinSel').addEventListener('change',()=>{state.settings.forestMin=Number($f('forestMinSel').value)||25;save()});
 $f('forestPlant').addEventListener('click',()=>plant(minutes()));
 $f('forestGiveUp').addEventListener('click',()=>{if(confirm('Сдаться? Дерево засохнет.'))end(false)});
