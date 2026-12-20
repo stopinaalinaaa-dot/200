@@ -904,7 +904,7 @@ body.kid .account-btn{border-radius:99px}
     <div class="page-heading"><div><p class="eyebrow">КОНЦЕНТРАЦИЯ</p><h2>Лес</h2><p class="lead">Посади дерево и учись. Пока ты в приложении, оно растёт</p></div></div>
     <div class="panel" id="forestStart">
       <div class="forest-tree" id="forestPreview"></div>
-      <div class="part-chips forest-dur" id="forestMinBtns" role="group" aria-label="Сколько минут"><button class="part-chip" type="button" data-min="15">15 минут</button><button class="part-chip" type="button" data-min="25">25 минут</button><button class="part-chip" type="button" data-min="45">45 минут</button></div>
+      <div class="field-group" style="max-width:260px;margin:0 auto 14px"><label class="field-label" for="forestMinSel" style="text-align:center">Сколько минут растёт дерево</label><select class="field" id="forestMinSel"></select></div>
       <button class="btn btn-primary stress-wide" type="button" id="forestPlant">Посадить дерево</button>
       <p class="field-hint">Пока дерево растёт, можно учить слова и играть здесь. Если выйти из приложения больше чем на 20 секунд, дерево засохнет. Включи на телефоне режим «Не беспокоить», чтобы ничего не отвлекало.</p>
     </div>
@@ -2036,6 +2036,20 @@ renderLibrary();fillFolderSelect();fillSetSelect();addNewModuleRow();renderStats
 dialog.account{width:min(360px,calc(100% - 32px));padding:20px;border:1px solid var(--line);border-radius:18px;background:var(--surface);color:var(--ink)}
 dialog.account::backdrop{background:rgba(20,24,50,.45)}
 dialog.account h3{margin:0 0 10px}
+
+/* --- отступы под нижнее меню, окно вопроса, меню на 5 кнопок --- */
+main{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))!important}
+@media(max-width:760px){
+  body:not(.kid) .mobile-nav{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:2px!important;padding:6px!important}
+  body:not(.kid) .mobile-nav .nav-btn{font-size:10px!important;padding:8px 0!important;min-width:0}
+  body:not(.kid) .mobile-nav .nav-btn svg{width:21px!important;height:21px!important}
+  .forest-pill{bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}
+}
+.crystal-ask{position:fixed!important;inset:0!important;z-index:80!important;border-radius:0!important;justify-content:flex-start!important;padding:max(28px,env(safe-area-inset-top)) 18px calc(40px + env(safe-area-inset-bottom,0px))!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch}
+.crystal-ask>*{width:100%;max-width:520px;margin-left:auto;margin-right:auto}
+.crystal-ask .quiz-options{margin-bottom:6px}
+.crystal-ask .btn{margin-top:12px;min-height:52px}
+#gameBody{padding-bottom:20px}
 </style>
 <dialog class="account" id="accountDialog">
   <form id="authForm">
@@ -2568,7 +2582,7 @@ function fall(cards){
       rec(card.id,ok);
       if(ok){score++;streak++;time=Math.max(KID()?5500:3200,time-180);word.classList.add('ok');if(streak%5===0&&lives<5){lives++;word.textContent=card.front+'  +1 жизнь'}}
       else{lives--;streak=0;missed.push(card);word.classList.add('lost');word.textContent=card.front+' значит '+card.back}
-      upd();await sleep(ok?350:1300);next();
+      upd();await sleep(ok?300:900);next();
     };
     ask(card,cards,opts,(ok)=>answered(ok));
     const step=now=>{
@@ -2596,7 +2610,7 @@ function minute(cards){
     ask(card,cards,opts,async ok=>{
       rec(card.id,ok);
       if(ok){score++;streak++;if(streak%5===0)extra+=3000}else{missed.push(card);streak=0}
-      await sleep(ok?380:900);next();
+      await sleep(ok?300:700);next();
     });
   };
   fill.style.width='100%';next();
@@ -2639,13 +2653,13 @@ function crystals(cards){
   b.append(mk('div','game-hearts',hearts(3)));
   b.append(mk('p','game-line','Начнёшь с уровня '+cp+'. Лучший уровень '+unlocked));
   const rules=mk('div','game-rules');
-  ['Выполни задание уровня. Нужно собрать кристаллы нужного цвета и набрать очки','Задание видно над полем','Каждые '+(KID()?4:15)+' собранных кристаллов дают вопрос со словом','Верный ответ даёт 3 хода и взрывает ряд',''+(KID()?'За ошибку ничего не отнимается':'Ошибка отнимает 1 ход')+'','Если задание не выполнено, ты теряешь сердце','Каждый пятый уровень дарит сердце'].forEach(t=>rules.append(mk('p','',t)));
+  ['Выполни задание уровня. Нужно собрать кристаллы нужного цвета и набрать очки','Задание видно над полем','Каждые '+(KID()?4:6)+' собранных кристаллов дают вопрос со словом','Верный ответ даёт 3 хода и взрывает ряд',''+(KID()?'За ошибку ничего не отнимается':'Ошибка отнимает 1 ход')+'','Если задание не выполнено, ты теряешь сердце','Каждый пятый уровень дарит сердце'].forEach(t=>rules.append(mk('p','',t)));
   b.append(rules);
   const go=mk('button','btn btn-primary','Начать уровень '+cp);go.onclick=()=>level(cp,3,cards);
   const row=mk('div','game-actions');row.append(go);b.append(row);
 }
 function level(lvl,heartsLeft,cards){
-  const r=++run,N=7,NEED=KID()?4:15,goal=KID()?250+80*(lvl-1):900+250*(lvl-1);
+  const r=++run,N=7,NEED=KID()?4:6,goal=KID()?250+80*(lvl-1):900+250*(lvl-1);
   const COLORS=['красных','синих','зелёных','оранжевых','фиолетовых'];
   const qn=KID()?(lvl<4?1:2):(lvl<3?1:lvl<7?2:3),qamt=KID()?Math.min(20,4+2*lvl):Math.min(40,12+4*lvl);
   const quest=shuffleArray([0,1,2,3,4]).slice(0,qn).map(t=>({t,need:qamt,have:0}));
@@ -2728,7 +2742,7 @@ function level(lvl,heartsLeft,cards){
     await sleep(200);if(r!==run)return;
     set.forEach(g=>{g.el.remove();if(grid[g.r]&&grid[g.r][g.c]===g)grid[g.r][g.c]=null});
     set.forEach(g=>{const q=quest.find(x=>x.t===g.t);if(q)q.have=Math.min(q.need,q.have+1)});
-    score+=10*set.size*combo;if(en&&combo===1)energy+=set.size;hudUpdate();
+    score+=10*set.size*combo;if(en&&(combo===1||!KID()))energy+=set.size;hudUpdate();
     for(let x=0;x<N;x++){
       const col=[];for(let y=N-1;y>=0;y--)if(grid[y][x])col.push(grid[y][x]);
       const miss=N-col.length;
@@ -2854,28 +2868,103 @@ const mk=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className
 const KEY='slovar_forest_run',api={grace:20000};
 let run=null,timer=0,wake=null;
 const cfg=()=>(state.settings.forest||=[]);
-const PAL=[['#3f9f4a','#5fbf63','#86d98a'],['#2f7d4a','#3f9a5c','#5cb878'],['#f08fb0','#f6a9c4','#fbc9db'],['#d9541e','#ef7d22','#f5a623']];
+let SV=0;
+const rng=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const star=(x,y,r,col,op=1)=>`<path d="M${x} ${y-r}L${x+r*.26} ${y-r*.26}L${x+r} ${y}L${x+r*.26} ${y+r*.26}L${x} ${y+r}L${x-r*.26} ${y+r*.26}L${x-r} ${y}L${x-r*.26} ${y-r*.26}Z" fill="${col}" opacity="${op}"/>`;
+const KINDS=[
+ {shape:'round',trunk:['#4a2f27','#8a5e4a'],leaf:['#ffe6f0','#f7a8c8','#d9689a'],acc:'#ffffff',glow:'#ffc2dc',spark:'#fff',petals:'#ffc0d8'},
+ {shape:'round',trunk:['#4a3022','#86583a'],leaf:['#ffe08a','#f08a24','#b83a16'],acc:'#fff0b8',glow:'#ffb347',spark:'#fff2c4',petals:'#f08a24'},
+ {shape:'round',trunk:['#241f3c','#4d4676'],leaf:['#c3adff','#6d4fe0','#2b1b78'],acc:'#8ff0ff',glow:'#8a7cff',spark:'#c9f7ff',stars:true},
+ {shape:'round',trunk:['#6b4a2a','#b0834a'],leaf:['#fff6b0','#ffd23f','#d88f12'],acc:'#ffffff',glow:'#ffe27a',spark:'#fff',rays:true},
+ {shape:'round',trunk:['#47301f','#7d5a3c'],leaf:['#c4f58a','#4fbf5f','#1b6e45'],acc:'#ff9ecb',glow:'#b8f7b0',spark:'#fffbcf',flies:true},
+ {shape:'pine',trunk:['#4a3022','#7a5538'],leaf:['#d8f4ee','#3d9a8c','#174f55'],acc:'#ffd76a',glow:'#bfefff',spark:'#fff'},
+ {shape:'willow',trunk:['#3f2d22','#76563f'],leaf:['#d6f8c0','#6cc88a','#2a8a6b'],acc:'#fff7b8',glow:'#b8f0d0',spark:'#fff'},
+ {shape:'flower',leaf:['#f2fbff','#8fc8ff','#4a7fe6'],glow:'#a7dcff',spark:'#fff'},
+ {shape:'flower',leaf:['#fff0a0','#ff8a3d','#d8381c'],glow:'#ffb060',spark:'#fff4c8'},
+ {shape:'mushroom',leaf:['#ffd8f6','#d86be0','#7338c0'],glow:'#e9a6ff',spark:'#fff'},
+ {shape:'crystal',trunk:['#231d3a','#4a4272'],leaf:['#c8fbff','#52c9f0','#3a5be0'],glow:'#8fe4ff',spark:'#fff'}
+];
 function tree(kind,p,dead){
-  const c=PAL[kind%4],s=Math.max(.18,Math.min(1,.18+.82*p));
+  const id='t'+(++SV),K=KINDS[kind%KINDS.length],R=rng((kind%KINDS.length)*7919+11),L=K.leaf||[];
+  const defs=[`<radialGradient id="${id}g"><stop offset="0" stop-color="#2f4d35" stop-opacity=".38"/><stop offset="1" stop-color="#2f4d35" stop-opacity="0"/></radialGradient>`];
   let g='';
+  const ground=`<ellipse cx="50" cy="90.5" rx="32" ry="6" fill="url(#${id}g)"/>`;
+  const s=p<.1?1:.3+.7*Math.min(1,(p-.1)/.9);
+  const lin=(n,a,b,c)=>`<linearGradient id="${id}${n}" x1="0" x2="1"><stop offset="0" stop-color="${a}"/><stop offset=".5" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient>`;
+  const rad=(n,a,b,c,cx=.35,cy=.3)=>`<radialGradient id="${id}${n}" cx="${cx}" cy="${cy}" r=".85"><stop offset="0" stop-color="${a}"/><stop offset=".5" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></radialGradient>`;
+  const halo=(cx,cy,rx,ry)=>{defs.push(`<radialGradient id="${id}h"><stop offset="0" stop-color="${K.glow}" stop-opacity=".75"/><stop offset="1" stop-color="${K.glow}" stop-opacity="0"/></radialGradient>`);return `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="url(#${id}h)"/>`};
   if(dead){
-    g=`<rect x="46" y="46" width="8" height="42" rx="2" fill="#8a7566"/><path d="M50 62 36 48M50 56 66 42M50 70 38 62" stroke="#8a7566" stroke-width="4" stroke-linecap="round"/>`;
+    g=`<path d="M45 91C47 80 47 68 48 54L53 54C54 68 54 80 56 91Z" fill="#8c7b70"/><path d="M50 66C43 60 38 54 34 46M50 60C57 54 61 49 66 41M50 72C45 70 40 69 36 66" stroke="#8c7b70" stroke-width="3" stroke-linecap="round" fill="none"/><circle cx="34" cy="90" r="1.6" fill="#b09a7a"/><circle cx="66" cy="91" r="1.4" fill="#b09a7a"/><circle cx="58" cy="92" r="1.2" fill="#9c8666"/>`;
   }else if(p<.1){
-    g=`<ellipse cx="50" cy="86" rx="9" ry="4" fill="#9a7b4f"/><circle cx="50" cy="82" r="3" fill="#6b4f2a"/>`;
+    g=`<ellipse cx="50" cy="88" rx="12" ry="4.5" fill="#8a6a42"/><ellipse cx="50" cy="86.5" rx="9" ry="3" fill="#a88556"/><path d="M50 86C50 82 50 80 50 78" stroke="#58a85a" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="46.5" cy="78" rx="3.6" ry="1.9" fill="#79cf7a" transform="rotate(-25 46.5 78)"/><ellipse cx="53.5" cy="78" rx="3.6" ry="1.9" fill="#79cf7a" transform="rotate(25 53.5 78)"/>`;
+  }else if(K.shape==='round'){
+    defs.push(lin('t',K.trunk[0],K.trunk[1],K.trunk[0]),rad('a',L[0],L[1],L[2]),rad('b',L[1],L[2],L[2],.4,.35));
+    if(K.rays){let r='';for(let i=0;i<9;i++){const a=(i/9)*Math.PI-Math.PI,x=50+Math.cos(a)*48,y=40+Math.sin(a)*40;r+=`<path d="M50 40L${x-4} ${y}L${x+4} ${y}Z" fill="${K.glow}" opacity=".16"/>`}g+=r}
+    g+=halo(50,40,40,32);
+    g+=`<path d="M42 91C46 82 47 70 47.5 54L52.5 54C53 70 54 82 58 91C52 88.4 48 88.4 42 91Z" fill="url(#${id}t)"/><path d="M50 68C44 62 40 55 37 47M50 63C56 57 60 52 64 44M50 58C50 52 50 48 50 41" stroke="${K.trunk[1]}" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M47.5 60C47 70 46 78 44 88" stroke="#fff" stroke-opacity=".16" stroke-width="1.4" fill="none"/>`;
+    const bl=[];for(let i=0;i<14;i++){const a=R()*6.283,d=Math.sqrt(R());bl.push([50+Math.cos(a)*d*27,37+Math.sin(a)*d*19,10+R()*7])}
+    bl.forEach(b=>g+=`<circle cx="${b[0].toFixed(1)}" cy="${b[1].toFixed(1)}" r="${(b[2]*1.15).toFixed(1)}" fill="url(#${id}b)"/>`);
+    bl.forEach(b=>g+=`<circle cx="${(b[0]-1.4).toFixed(1)}" cy="${(b[1]-2).toFixed(1)}" r="${(b[2]*.85).toFixed(1)}" fill="url(#${id}a)"/>`);
+    bl.slice(0,8).forEach(b=>g+=`<circle cx="${(b[0]-3).toFixed(1)}" cy="${(b[1]-4).toFixed(1)}" r="${(b[2]*.28).toFixed(1)}" fill="#fff" opacity=".2"/>`);
+    for(let i=0;i<18;i++){const b=bl[i%bl.length],x=b[0]+(R()-.5)*b[2]*1.3,y=b[1]+(R()-.5)*b[2]*1.3;g+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(.9+R()*1.3).toFixed(1)}" fill="${K.acc}" opacity=".9"/>`}
+    if(K.stars)for(let i=0;i<7;i++)g+=star(10+R()*80,6+R()*50,1.2+R()*1.6,K.spark,.9);
+    if(K.petals&&p>.7)for(let i=0;i<7;i++)g+=`<ellipse cx="${(18+R()*64).toFixed(1)}" cy="${(58+R()*30).toFixed(1)}" rx="1.9" ry="1.1" fill="${K.petals}" opacity=".85" transform="rotate(${Math.floor(R()*180)})"/>`;
+    if(K.flies)for(let i=0;i<6;i++){const x=14+R()*72,y=30+R()*52;g+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.4" fill="#fff7a0" opacity=".28"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.1" fill="#fffbd0"/>`}
+    if(p>.6)for(let i=0;i<3;i++)g+=star(16+R()*68,14+R()*40,2+R()*1.6,K.spark,.95);
+  }else if(K.shape==='pine'){
+    defs.push(lin('a',L[1],L[0],L[2]),lin('t',K.trunk[0],K.trunk[1],K.trunk[0]));
+    g+=halo(50,48,36,40);
+    g+=`<rect x="45.5" y="76" width="9" height="15" rx="2" fill="url(#${id}t)"/>`;
+    [[56,30,32],[41,28,26],[26,26,21],[11,24,15]].forEach(([t,h,w],i)=>{
+      g+=`<path d="M50 ${t}L${50+w} ${t+h}Q${50+w/2} ${t+h-5} 50 ${t+h-2}Q${50-w/2} ${t+h-5} ${50-w} ${t+h}Z" fill="url(#${id}a)"/>`;
+      g+=`<path d="M50 ${t}L${50+w*.58} ${t+h*.56}L${50+w*.3} ${t+h*.5}L50 ${t+h*.66}L${50-w*.3} ${t+h*.5}L${50-w*.58} ${t+h*.56}Z" fill="#fff" opacity=".92"/>`;
+      const cols=['#ff6b8b','#ffd76a','#7fe0ff','#9cff9c'];
+      for(let k=0;k<4;k++){const x=50+(R()-.5)*w*1.3,y=t+h*(.5+R()*.4);g+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3" fill="${cols[(i+k)%4]}" opacity=".28"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.15" fill="${cols[(i+k)%4]}"/>`}
+    });
+    g+=star(50,9,5.5,'#ffe27a')+`<circle cx="50" cy="9" r="8" fill="#ffe27a" opacity=".25"/>`;
+    for(let i=0;i<6;i++)g+=star(8+R()*84,8+R()*70,1+R()*1.4,'#fff',.9);
+  }else if(K.shape==='willow'){
+    defs.push(lin('t',K.trunk[0],K.trunk[1],K.trunk[0]),rad('a',L[0],L[1],L[2]),rad('b',L[1],L[2],L[2],.4,.35));
+    g+=halo(50,52,42,38);
+    g+=`<path d="M43 91C47 80 46 66 49 52L55 52C54 66 54 80 58 91C52 88.4 48 88.4 43 91Z" fill="url(#${id}t)"/>`;
+    for(let i=0;i<24;i++){const x=22+i*(56/23),y=30+Math.abs(x-50)*.08,len=26+R()*24,sw=(R()-.5)*8;
+      g+=`<path d="M${x.toFixed(1)} ${y.toFixed(1)}C${(x-3).toFixed(1)} ${(y+len*.35).toFixed(1)} ${(x+sw).toFixed(1)} ${(y+len*.7).toFixed(1)} ${(x+sw*1.3).toFixed(1)} ${(y+len).toFixed(1)}" stroke="${i%2?L[1]:L[2]}" stroke-width="1.7" stroke-linecap="round" fill="none" opacity=".92"/>`;
+      if(R()>.55)g+=`<circle cx="${(x+sw*1.3).toFixed(1)}" cy="${(y+len).toFixed(1)}" r="1.1" fill="${K.acc}"/>`}
+    [[34,32,13],[50,26,16],[66,32,13],[42,36,10],[58,36,10]].forEach(b=>g+=`<circle cx="${b[0]}" cy="${b[1]}" r="${b[2]}" fill="url(#${id}b)"/>`);
+    [[36,29,10],[50,23,12],[64,29,10]].forEach(b=>g+=`<circle cx="${b[0]}" cy="${b[1]}" r="${b[2]}" fill="url(#${id}a)"/>`);
+    for(let i=0;i<7;i++){const x=14+R()*72,y=40+R()*40;g+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.2" fill="#fff7a0" opacity=".28"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.05" fill="#fffbd0"/>`}
+  }else if(K.shape==='flower'){
+    defs.push(rad('a',L[0],L[1],L[2],.5,.4),rad('b',L[1],L[2],L[2],.5,.3),`<radialGradient id="${id}c"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="${K.glow}"/></radialGradient>`);
+    g+=halo(50,40,40,40);
+    g+=`<path d="M50 90C49 76 51 62 50 48" stroke="#4a9a58" stroke-width="3.4" stroke-linecap="round" fill="none"/><ellipse cx="40" cy="76" rx="9" ry="3.6" fill="#5cb56a" transform="rotate(-28 40 76)"/><ellipse cx="60" cy="70" rx="9" ry="3.6" fill="#4a9a58" transform="rotate(28 60 70)"/>`;
+    for(let i=0;i<8;i++)g+=`<ellipse cx="50" cy="24" rx="7.5" ry="16" transform="rotate(${i*45} 50 40)" fill="url(#${id}b)"/>`;
+    for(let i=0;i<8;i++)g+=`<ellipse cx="50" cy="29" rx="5.8" ry="11" transform="rotate(${i*45+22.5} 50 40)" fill="url(#${id}a)"/>`;
+    g+=`<circle cx="50" cy="40" r="7" fill="url(#${id}c)"/><circle cx="50" cy="40" r="11" fill="${K.glow}" opacity=".25"/>`;
+    for(let i=0;i<8;i++)g+=star(10+R()*80,8+R()*66,1.2+R()*1.8,K.spark,.9);
+  }else if(K.shape==='mushroom'){
+    defs.push(rad('a',L[0],L[1],L[2],.4,.25),lin('s','#e7cfb4','#fff6e6','#e2c8a8'));
+    g+=halo(50,50,42,40);
+    g+=`<path d="M43 91C44 79 45 69 46 59L54 59C55 69 56 79 57 91Z" fill="url(#${id}s)"/><ellipse cx="50" cy="61" rx="31" ry="5" fill="#8a4a9a" opacity=".55"/><path d="M17 62C17 35 33 21 50 21C67 21 83 35 83 62C70 67 30 67 17 62Z" fill="url(#${id}a)"/><path d="M26 40C32 30 42 26 50 26" stroke="#fff" stroke-opacity=".45" stroke-width="2.4" stroke-linecap="round" fill="none"/>`;
+    [[36,40,4],[56,34,3.2],[66,48,4.4],[46,52,3],[28,54,3]].forEach(c=>g+=`<circle cx="${c[0]}" cy="${c[1]}" r="${c[2]}" fill="#fff" opacity=".85"/>`);
+    g+=`<path d="M20 90C20 84 22 80 26 80C30 80 32 84 32 90Z" fill="#fff6e6"/><path d="M15 80C15 72 20 69 26 69C32 69 37 72 37 80Z" fill="url(#${id}a)"/><path d="M70 90C70 86 72 83 75 83C78 83 80 86 80 90Z" fill="#fff6e6"/><path d="M66 83C66 77 70 75 75 75C80 75 84 77 84 83Z" fill="url(#${id}a)"/>`;
+    for(let i=0;i<9;i++)g+=star(8+R()*84,6+R()*72,1+R()*1.6,K.spark,.9);
   }else{
-    const trunk=`<rect x="46" y="${kind===1?66:48}" width="8" height="${kind===1?22:40}" rx="2" fill="#8d6238"/>`;
-    let crown='';
-    if(kind===1)crown=`<polygon points="50,8 72,42 28,42" fill="${c[2]}"/><polygon points="50,24 78,60 22,60" fill="${c[1]}"/><polygon points="50,42 84,78 16,78" fill="${c[0]}"/>`;
-    else crown=`<circle cx="34" cy="50" r="16" fill="${c[0]}"/><circle cx="66" cy="50" r="16" fill="${c[0]}"/><circle cx="50" cy="36" r="23" fill="${c[1]}"/><circle cx="42" cy="30" r="9" fill="${c[2]}" opacity=".8"/>`;
-    g=trunk+crown;
+    defs.push(rad('a',L[0],L[1],L[2],.3,.25),lin('t',K.trunk[0],K.trunk[1],K.trunk[0]));
+    g+=halo(50,44,38,40);
+    g+=`<path d="M45 91C47 82 48 74 49 66L53 66C54 74 55 82 57 91Z" fill="url(#${id}t)"/>`;
+    const shard=(rot,sc,dx)=>`<g transform="translate(${dx} 0) rotate(${rot} 50 66) translate(50 66) scale(${sc}) translate(-50 -66)"><path d="M50 8L61 30L56 66L44 66L39 30Z" fill="url(#${id}a)"/><path d="M50 8L61 30L56 66L50 66Z" fill="#fff" opacity=".32"/><path d="M50 8L39 30L61 30Z" fill="#fff" opacity=".4"/></g>`;
+    g+=shard(-48,.52,0)+shard(48,.52,0)+shard(-26,.74,0)+shard(26,.74,0)+shard(0,1,0);
+    for(let i=0;i<8;i++)g+=star(8+R()*84,6+R()*70,1.2+R()*1.8,K.spark,.95);
   }
-  return `<svg viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="90" rx="30" ry="5" fill="rgba(60,90,50,.18)"/><g transform="translate(50 88) scale(${s}) translate(-50 -88)">${g}</g></svg>`;
+  if(!dead&&p>=.1&&p<.5&&K.shape!=='flower'){}
+  const tufts=(!dead&&p>=.3)?`<path d="M26 90Q28 84 30 90M32 90Q34 82 36 90M64 90Q66 83 68 90M70 90Q72 85 74 90" stroke="#5cb56a" stroke-width="1.4" stroke-linecap="round" fill="none"/>`:'';
+  return `<svg viewBox="0 0 100 100" style="overflow:visible" aria-hidden="true"><defs>${defs.join('')}</defs>${ground}${tufts}<g transform="translate(50 90) scale(${dead?1:s}) translate(-50 -90)">${g}</g></svg>`;
 }
 const mmss=ms=>{const t=Math.max(0,Math.ceil(ms/1000));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 const minutes=()=>Number((state.settings.forestMin)||25);
 function renderHome(){
-  $f('forestMinBtns').querySelectorAll('button').forEach(b=>b.classList.toggle('active',Number(b.dataset.min)===minutes()));
-  $f('forestPreview').innerHTML=tree(0,1);
+  {const sel=$f('forestMinSel');if(!sel.options.length)for(let m=10;m<=180;m+=5)sel.append(new Option(m+' минут',m));sel.value=String(minutes())}
+  $f('forestPreview').innerHTML=tree(Math.floor(Math.random()*KINDS.length),1);
   const list=cfg(),ok=list.filter(t=>t.ok),day=new Date();day.setHours(0,0,0,0);
   $f('forestStats').textContent='Деревьев '+ok.length+'. Минут учёбы '+ok.reduce((a,t)=>a+t.m,0)+'. Сегодня '+ok.filter(t=>t.d>=day.getTime()).length;
   const root=$f('forestGarden');root.innerHTML='';
@@ -2918,7 +3007,7 @@ function end(ok){
 function plant(min,ms){
   if(run)return;
   const dur=ms||min*60000;
-  run={start:Date.now(),end:Date.now()+dur,min,kind:Math.floor(Math.random()*4),hiddenAt:0};
+  run={start:Date.now(),end:Date.now()+dur,min,kind:Math.floor(Math.random()*KINDS.length),hiddenAt:0};
   $f('forestStart').classList.add('hide');$f('forestResult').classList.add('hide');$f('forestRun').classList.remove('hide');
   lock();persist();draw();clearInterval(timer);timer=setInterval(tick,1000);
 }
@@ -2945,7 +3034,7 @@ document.addEventListener('visibilitychange',()=>{
     run.hiddenAt=0;lock();tick();
   }
 });
-$f('forestMinBtns').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{state.settings.forestMin=Number(b.dataset.min);save();renderHome()}));
+$f('forestMinSel').addEventListener('change',()=>{state.settings.forestMin=Number($f('forestMinSel').value)||25;save()});
 $f('forestPlant').addEventListener('click',()=>plant(minutes()));
 $f('forestGiveUp').addEventListener('click',()=>{if(confirm('Сдаться? Дерево засохнет.'))end(false)});
 $f('forestAgain').addEventListener('click',()=>{$f('forestResult').classList.add('hide');$f('forestStart').classList.remove('hide');renderHome()});
