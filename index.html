@@ -904,6 +904,8 @@ body.kid .account-btn{border-radius:99px}
     <div class="page-heading"><div><p class="eyebrow">КОНЦЕНТРАЦИЯ</p><h2>Лес</h2><p class="lead">Посади дерево и учись. Пока ты в приложении, оно растёт</p></div></div>
     <div class="panel" id="forestStart">
       <div class="forest-tree" id="forestPreview"></div>
+      <p class="field-hint" id="forestTreeName" style="text-align:center;font-weight:800;margin:0 0 8px"></p>
+      <div class="tree-picker" id="forestPicker" role="group" aria-label="Выбери дерево"></div>
       <div class="field-group" style="max-width:260px;margin:0 auto 14px"><label class="field-label" for="forestMinSel" style="text-align:center">Сколько минут растёт дерево</label><select class="field" id="forestMinSel"></select></div>
       <button class="btn btn-primary stress-wide" type="button" id="forestPlant">Посадить дерево</button>
       <p class="field-hint">Пока дерево растёт, можно учить слова и играть здесь. Если выйти из приложения больше чем на 20 секунд, дерево засохнет. Включи на телефоне режим «Не беспокоить», чтобы ничего не отвлекало.</p>
@@ -2050,6 +2052,11 @@ main{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))!important}
 .crystal-ask .quiz-options{margin-bottom:6px}
 .crystal-ask .btn{margin-top:12px;min-height:52px}
 #gameBody{padding-bottom:20px}
+.tree-picker{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 16px}
+.tree-opt{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border:2px solid var(--line);border-radius:16px;background:#fff;color:var(--ink);font:inherit;cursor:pointer;min-width:0}
+.tree-opt.active{border-color:#594be2;background:#eeebff;box-shadow:0 0 0 2px #594be233}
+.tree-thumb{width:100%;height:58px;display:block}.tree-thumb svg{width:100%;height:100%;display:block}
+.tree-lab{font-size:10px;line-height:1.15;font-weight:700;text-align:center;overflow-wrap:anywhere}
 </style>
 <dialog class="account" id="accountDialog">
   <form id="authForm">
@@ -2961,10 +2968,19 @@ function tree(kind,p,dead){
   return `<svg viewBox="0 0 100 100" style="overflow:visible" aria-hidden="true"><defs>${defs.join('')}</defs>${ground}${tufts}<g transform="translate(50 90) scale(${dead?1:s}) translate(-50 -90)">${g}</g></svg>`;
 }
 const mmss=ms=>{const t=Math.max(0,Math.ceil(ms/1000));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+const TREE_NAMES=['Сакура','Золотой клён','Древо ночи','Золотое древо','Волшебный дуб','Зимняя ель','Ива','Ледяной цветок','Цветок пламени','Светящийся гриб','Кристалл'];
+const chosen=()=>{const k=state.settings.forestKind;return Number.isInteger(k)&&k>=0&&k<KINDS.length?k:-1};
+function renderPicker(){
+  const box=$f('forestPicker'),cur=chosen();box.innerHTML='';
+  const add=(k,label,html)=>{const b=document.createElement('button');b.type='button';b.className='tree-opt'+(cur===k?' active':'');b.innerHTML='<span class="tree-thumb">'+html+'</span><span class="tree-lab"></span>';b.lastChild.textContent=label;
+    b.onclick=()=>{state.settings.forestKind=k;save();renderHome()};box.append(b)};
+  add(-1,'Любое','<svg viewBox="0 0 100 100"><text x="50" y="68" font-size="58" font-weight="900" text-anchor="middle" fill="#594be2">?</text></svg>');
+  KINDS.forEach((_,k)=>add(k,TREE_NAMES[k],tree(k,1)));
+}
 const minutes=()=>Number((state.settings.forestMin)||25);
 function renderHome(){
   {const sel=$f('forestMinSel');if(!sel.options.length)for(let m=10;m<=180;m+=5)sel.append(new Option(m+' минут',m));sel.value=String(minutes())}
-  $f('forestPreview').innerHTML=tree(Math.floor(Math.random()*KINDS.length),1);
+  {const c=chosen();$f('forestPreview').innerHTML=tree(c>=0?c:Math.floor(Math.random()*KINDS.length),1);$f('forestTreeName').textContent=c>=0?TREE_NAMES[c]:'Каждый раз случайное дерево';renderPicker()}
   const list=cfg(),ok=list.filter(t=>t.ok),day=new Date();day.setHours(0,0,0,0);
   $f('forestStats').textContent='Деревьев '+ok.length+'. Минут учёбы '+ok.reduce((a,t)=>a+t.m,0)+'. Сегодня '+ok.filter(t=>t.d>=day.getTime()).length;
   const root=$f('forestGarden');root.innerHTML='';
@@ -3007,7 +3023,7 @@ function end(ok){
 function plant(min,ms){
   if(run)return;
   const dur=ms||min*60000;
-  run={start:Date.now(),end:Date.now()+dur,min,kind:Math.floor(Math.random()*KINDS.length),hiddenAt:0};
+  run={start:Date.now(),end:Date.now()+dur,min,kind:chosen()>=0?chosen():Math.floor(Math.random()*KINDS.length),hiddenAt:0};
   $f('forestStart').classList.add('hide');$f('forestResult').classList.add('hide');$f('forestRun').classList.remove('hide');
   lock();persist();draw();clearInterval(timer);timer=setInterval(tick,1000);
 }
@@ -3055,7 +3071,7 @@ const iso=t=>new Date(t).toLocaleDateString('sv');
 const isKid=()=>state.settings.mode==='kid';
 const ADULT=['create','add','stress','forest'],KIDNAV=['games'];
 const PRAISE=['Молодец!','Отлично!','Супер!','Так держать!','Класс!','Ты умница!','Вот это да!'],SOFT=['Ничего страшного','Попробуем ещё раз','Ты справишься','Запоминай и дальше'];
-const MASCOT='<svg viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy="110" rx="34" ry="6" fill="rgba(0,0,0,.12)"/><path d="M60 16c28 0 46 20 46 46 0 28-18 46-46 46S14 90 14 62C14 36 32 16 60 16z" fill="#ffc83d"/><circle cx="42" cy="58" r="10" fill="#fff"/><circle cx="78" cy="58" r="10" fill="#fff"/><circle cx="44" cy="60" r="5" fill="#2b2250"/><circle cx="80" cy="60" r="5" fill="#2b2250"/><path d="M44 78q16 14 32 0" stroke="#2b2250" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="31" cy="74" r="6" fill="#ff9aa8" opacity=".7"/><circle cx="89" cy="74" r="6" fill="#ff9aa8" opacity=".7"/><path d="M60 16c-4-8 2-13 7-11" stroke="#3aa04a" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="70" cy="7" rx="9" ry="4.5" fill="#4fc35e" transform="rotate(-20 70 7)"/></svg>';
+const MASCOT='<svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="carB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a7a"/><stop offset="1" stop-color="#e0314b"/></linearGradient><linearGradient id="carW" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9f8ff"/><stop offset="1" stop-color="#9fd8f5"/></linearGradient></defs><ellipse cx="60" cy="104" rx="44" ry="6" fill="rgba(0,0,0,.14)"/><path d="M10 80c0-7 3-10 8-11l12-3c4-14 12-24 28-24h12c14 0 22 8 28 22l10 3c6 1 10 5 10 12v6c0 4-3 7-7 7H17c-4 0-7-3-7-7z" fill="url(#carB)"/><path d="M33 64c3-11 9-18 21-18h10c11 0 18 7 23 18z" fill="url(#carW)"/><path d="M60 46v18" stroke="#e0314b" stroke-width="3"/><path d="M38 60c2-6 5-10 10-11" stroke="#fff" stroke-width="2.4" stroke-linecap="round" fill="none" opacity=".8"/><path d="M14 74h92" stroke="#fff" stroke-width="2.5" opacity=".35" stroke-linecap="round"/><rect x="92" y="72" width="12" height="9" rx="4.5" fill="#fff4a8"/><rect x="92" y="72" width="12" height="9" rx="4.5" fill="none" stroke="#ffc83d" stroke-width="1.6"/><rect x="14" y="74" width="8" height="8" rx="3" fill="#ff9a3d"/><path d="M26 88q34 10 70 0" stroke="#b01d38" stroke-width="3" fill="none" stroke-linecap="round" opacity=".5"/><circle cx="32" cy="92" r="14" fill="#2b2250"/><circle cx="32" cy="92" r="8.5" fill="#cfd6ee"/><circle cx="32" cy="92" r="3.5" fill="#8c95c0"/><circle cx="88" cy="92" r="14" fill="#2b2250"/><circle cx="88" cy="92" r="8.5" fill="#cfd6ee"/><circle cx="88" cy="92" r="3.5" fill="#8c95c0"/><circle cx="54" cy="56" r="0" fill="#2b2250"/><path d="M66 73q6 5 12 0" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="104" cy="22" r="3" fill="#ffd84d"/><path d="M104 14v4M104 26v4M96 22h4M108 22h4" stroke="#ffd84d" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="86" r="4" fill="#fff" opacity=".7"/><circle cx="5" cy="82" r="2.6" fill="#fff" opacity=".5"/></svg>';
 /* активность: сколько секунд ребёнок реально сидел в приложении */
 let last=Date.now(),acc=0;
 ['pointerdown','keydown','touchstart','scroll'].forEach(e=>addEventListener(e,()=>{last=Date.now()},{passive:true}));
