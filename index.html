@@ -940,7 +940,7 @@ body.kid .account-btn{border-radius:99px}
     <div class="hide" id="stuDetail">
       <button class="back-btn" type="button" id="stuBack">← Ученики</button>
       <div class="panel">
-        <div class="panel-head"><div><h3 id="stuName"></h3><p id="stuUpdated"></p></div><button class="btn btn-plain btn-small" type="button" id="stuRefresh">Обновить</button> <button class="btn btn-danger btn-small" type="button" id="stuRemove">Удалить ученика</button></div>
+        <div class="panel-head"><div><h3 id="stuName"></h3><p id="stuUpdated"></p></div><button class="btn btn-plain btn-small" type="button" id="stuRename">Изменить имя</button> <button class="btn btn-plain btn-small" type="button" id="stuRefresh">Обновить</button> <button class="btn btn-danger btn-small" type="button" id="stuRemove">Удалить ученика</button></div>
         <span class="stu-badge" id="stuBadge"></span>
         <div class="stu-tiles" id="stuTiles"></div>
         <h4 class="game-sub">Последние 14 дней</h4>
@@ -950,7 +950,10 @@ body.kid .account-btn{border-radius:99px}
         <div id="stuHard" class="game-missed"></div>
       </div>
       <div class="panel" style="margin-top:16px">
-        <div class="panel-head"><div><h3>Добавить слова</h3><p>Ученик получит их в разделе «От учителя»</p></div></div>
+        <div class="panel-head"><div><h3>Добавить слова</h3><p>Выбери папку, в которую попадут слова</p></div></div>
+        <div class="field-group"><label class="field-label" for="stuFolder">Папка</label><select class="field" id="stuFolder"></select></div>
+        <button class="btn btn-plain btn-small" type="button" id="stuNewFolder">+ Новая папка</button>
+        <label class="game-check" style="margin-top:10px"><input type="checkbox" id="stuHideNew"> <span>Добавить скрытыми (ученик их не увидит, пока ты не откроешь)</span></label>
         <div class="field-group"><label class="field-label" for="stuFront">Слово</label><input class="field" id="stuFront" autocomplete="off" autocapitalize="off"></div>
         <div class="field-group"><label class="field-label" for="stuBack2">Перевод</label><input class="field" id="stuBack2" autocomplete="off"></div>
         <div class="field-group"><label class="field-label" for="stuExample">Пример (необязательно)</label><input class="field" id="stuExample" autocomplete="off"></div>
@@ -961,7 +964,8 @@ body.kid .account-btn{border-radius:99px}
         <button class="btn btn-soft" type="button" id="stuGoalSave">Сохранить цель</button>
       </div>
       <div class="panel" style="margin-top:16px">
-        <div class="panel-head"><div><h3>Слова от учителя</h3></div></div>
+        <div class="panel-head"><div><h3>Слова от учителя</h3><p>Скрытые слова ученик не видит и в играх их нет</p></div></div>
+        <div class="field-group"><label class="field-label" for="stuNext">Сколько слов открывать за раз</label><input class="field" id="stuNext" type="number" min="1" max="100" value="10" inputmode="numeric"></div>
         <div id="stuAssigned" class="game-missed"></div>
       </div>
     </div>
@@ -2171,23 +2175,44 @@ if(FIREBASE_CONFIG){
     }
     function showKidBox(d){
       const box=$('kidBox');box.classList.toggle('hide',!d);if(!d)return;
-      $('kidCode').textContent=d.code;$('kidName').value=state.settings.kidName||d.name||'';
+      $('kidCode').textContent=d.code;$('kidName').value=d.tname||state.settings.kidName||d.name||'';$('kidName').disabled=!!d.tname;
       $('kidTeacher').textContent=d.teacherUid?'Учитель подключён':'Учитель пока не подключён';
     }
     function pullAssigned(d){
-      const list=d.assigned||[];let changed=false;
+      const list=d.assigned||[],tf=d.tfolders||[];let changed=false;
       if(d.goal&&state.settings.kidGoal!==d.goal){state.settings.kidGoal=d.goal;changed=true}
-      let set=state.sets.find(s=>s.id==='s_teacher');
-      if(list.length&&!set){set={id:'s_teacher',name:'От учителя',folderId:null};state.sets.push(set);changed=true}
-      let added=0;
-      list.forEach(a=>{
-        const c=state.cards.find(x=>x.id===a.id);
-        if(!c){state.cards.push({id:a.id,set:'s_teacher',front:a.front,back:a.back,example:a.example||'',due:now(),step:0,seen:0,correct:0,wrong:0,new:true,fromTeacher:true});added++;changed=true}
-        else if(c.front!==a.front||c.back!==a.back||(c.example||'')!==(a.example||'')){c.front=a.front;c.back=a.back;c.example=a.example||'';changed=true}
+      state.stash||={};
+      const setIdOf=a=>{const f=a.folder&&tf.find(x=>x.id===a.folder);return f?'t_'+f.id:'s_teacher'};
+      const nameOf=id=>id==='s_teacher'?'От учителя':(tf.find(x=>'t_'+x.id===id)||{}).name;
+      const need=new Set(list.filter(a=>!a.hidden).map(setIdOf));
+      need.forEach(id=>{
+        let set=state.sets.find(x=>x.id===id);
+        if(!set){state.sets.push({id,name:nameOf(id),folderId:null});changed=true}
+        else if(set.name!==nameOf(id)){set.name=nameOf(id);changed=true}
       });
-      const ids=new Set(list.map(a=>a.id)),before=state.cards.length;
+      let added=0;const ids=new Set(list.map(a=>a.id));
+      list.forEach(a=>{
+        let c=state.cards.find(x=>x.id===a.id);
+        if(a.hidden){
+          if(c){state.stash[a.id]=c;state.cards=state.cards.filter(x=>x.id!==a.id);changed=true}
+          return;
+        }
+        if(!c){
+          c=state.stash[a.id];
+          if(c){delete state.stash[a.id]}
+          else c={id:a.id,front:a.front,back:a.back,example:a.example||'',due:now(),step:0,seen:0,correct:0,wrong:0,new:true,fromTeacher:true};
+          state.cards.push(c);added++;changed=true;
+        }
+        const sid=setIdOf(a);
+        if(c.set!==sid||c.front!==a.front||c.back!==a.back||(c.example||'')!==(a.example||'')){c.set=sid;c.front=a.front;c.back=a.back;c.example=a.example||'';changed=true}
+      });
+      const before=state.cards.length;
       state.cards=state.cards.filter(c=>!c.fromTeacher||ids.has(c.id));
       if(state.cards.length!==before)changed=true;
+      Object.keys(state.stash).forEach(k=>{if(!ids.has(k)){delete state.stash[k];changed=true}});
+      const keep=state.sets.length;
+      state.sets=state.sets.filter(x=>!(x.id==='s_teacher'||x.id.startsWith('t_'))||need.has(x.id));
+      if(state.sets.length!==keep)changed=true;
       if(changed){
         save();fillSetSelect();
         if(!$('libraryScreen').classList.contains('hide'))renderLibrary();
@@ -2202,7 +2227,7 @@ if(FIREBASE_CONFIG){
         if(Date.now()-lastPush>20000){lastPush=Date.now();await F.updateDoc(kidRef(user.uid),{stats:kidStats(),name:state.settings.kidName||d.name})}
       }catch(e){console.warn(e)}
     }
-    $('kidName').addEventListener('change',()=>{state.settings.kidName=$('kidName').value.trim();save();lastPush=0});
+    $('kidName').addEventListener('change',()=>{if($('kidName').disabled)return;state.settings.kidName=$('kidName').value.trim();save();lastPush=0});
     $('modeSwitch').onclick=()=>{
       if(kidMode())return;
       const toKid=!kidMode();
@@ -2227,7 +2252,7 @@ if(FIREBASE_CONFIG){
         if(!c.exists()){ST('Такого кода нет. Проверь буквы и цифры.');return}
         const uid=c.data().kid;
         await F.updateDoc(kidRef(uid),{teacherUid:user.uid,claim:code});
-        const snap=await F.getDoc(kidRef(uid)),nm=snap.data().name||'Ученик',old=students().find(s=>s.uid===uid);
+        const snap=await F.getDoc(kidRef(uid)),nm=snap.data().tname||snap.data().name||'Ученик',old=students().find(s=>s.uid===uid);
         if(old)old.name=nm;else students().push({uid,name:nm});
         save();$('stuCode').value='';ST(old?'Ученик снова подключён.':'Ученик добавлен.');showStuList();
       }catch(e){console.warn(e);ST(e.code==='permission-denied'?'Не получилось. Возможно, у ученика уже есть другой учитель, или не обновлены правила Firebase.':'Не получилось: '+(e.code||e.message))}
@@ -2245,7 +2270,7 @@ if(FIREBASE_CONFIG){
     }
     function renderKid(){
       const d=curData,st=d.stats||{},days=st.days||{},today=isoDay(Date.now()),td=days[today]||{n:0,ok:0,w:0,sec:0};
-      $('stuName').textContent=d.name||'Ученик';
+      $('stuName').textContent=d.tname||d.name||'Ученик';
       const badge=$('stuBadge');badge.textContent=td.n?'Сегодня учил':'Сегодня не учил';badge.className='stu-badge '+(td.n?'yes':'no');
       const tot=st.totals||{cards:0,seen:0,learned:0};
       const tiles=[['Минут сегодня',fmtMin(td.sec)],['Слов сегодня',td.w||0],['Дней подряд',st.streak||0],['Выучено',(tot.learned||0)+' из '+(tot.cards||0)]];
@@ -2261,19 +2286,60 @@ if(FIREBASE_CONFIG){
       (st.hard||[]).forEach(h=>{const r=document.createElement('div');r.className='game-missed-row';r.innerHTML='<strong></strong><span></span>';r.firstChild.textContent=h.f+' — '+h.b;r.lastChild.textContent='ошибок '+h.wr+' из '+h.s;hard.append(r)});
       $('stuUpdated').textContent=st.updated?'Данные от '+new Date(st.updated).toLocaleString('ru',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):'Ученик ещё не открывал приложение';
       $('stuGoal').value=d.goal||10;
-      const list=$('stuAssigned');list.innerHTML='';
-      (d.assigned||[]).slice().reverse().forEach(a=>{const r=document.createElement('div');r.className='game-missed-row';r.innerHTML='<span><strong></strong> <em></em></span><button type="button" class="btn btn-plain btn-small">Удалить</button>';r.querySelector('strong').textContent=a.front;r.querySelector('em').textContent=a.back;r.querySelector('button').onclick=()=>delAssigned(a.id);list.append(r)});
-      if(!(d.assigned||[]).length)list.append(Object.assign(document.createElement('p'),{className:'field-hint',textContent:'Слов пока нет'}));
+      renderAssigned();
+    }
+    async function saveT(patch){
+      await F.updateDoc(kidRef(curKid),patch);Object.assign(curData,patch);renderKid();
+    }
+    function renderAssigned(){
+      const d=curData,all=d.assigned||[],tf=d.tfolders||[],list=$('stuAssigned');list.innerHTML='';
+      const sel=$('stuFolder'),prev=sel.value;sel.innerHTML='';
+      sel.append(new Option('Без папки',''));tf.forEach(f=>sel.append(new Option(f.name,f.id)));
+      if(tf.some(f=>f.id===prev))sel.value=prev;
+      const gidOf=a=>a.folder&&tf.some(f=>f.id===a.folder)?a.folder:'';
+      const mkBtn=(t,fn,cls)=>{const b=document.createElement('button');b.type='button';b.className='btn '+(cls||'btn-plain')+' btn-small';b.textContent=t;b.onclick=async()=>{try{await fn()}catch(e){console.warn(e);ST('Не получилось сохранить.')}};return b};
+      const patchWhere=(pred,fn)=>(d.assigned||[]).map(x=>pred(x)?fn(x):x);
+      [{id:'',name:'Без папки'},...tf].forEach(g=>{
+        const items=all.filter(a=>gidOf(a)===g.id);
+        if(!items.length&&!g.id)return;
+        const hid=items.filter(a=>a.hidden).length;
+        const head=document.createElement('div');head.style.cssText='margin:14px 0 6px';
+        const h=document.createElement('h4');h.className='game-sub';h.textContent=g.name+' · '+items.length+(hid?' (скрыто '+hid+')':'');head.append(h);
+        const bar=document.createElement('div');bar.style.cssText='display:flex;flex-wrap:wrap;gap:6px';
+        if(hid)bar.append(mkBtn('Открыть ещё',async()=>{
+          let n=Math.max(1,Math.min(100,Number($('stuNext').value)||10));
+          const open=new Set(items.filter(a=>a.hidden).slice(0,n).map(a=>a.id));
+          await saveT({assigned:patchWhere(x=>open.has(x.id),x=>({...x,hidden:false}))});ST('Открыто слов: '+open.size);
+        },'btn-soft'));
+        if(hid)bar.append(mkBtn('Показать все',()=>saveT({assigned:patchWhere(x=>gidOf(x)===g.id,x=>({...x,hidden:false}))})));
+        if(items.length>hid)bar.append(mkBtn('Скрыть все',()=>saveT({assigned:patchWhere(x=>gidOf(x)===g.id,x=>({...x,hidden:true}))})));
+        if(g.id){
+          bar.append(mkBtn('Переименовать',()=>{const n=prompt('Название папки',g.name);if(n===null||!n.trim())return;return saveT({tfolders:tf.map(f=>f.id===g.id?{...f,name:n.trim().slice(0,40)}:f)})}));
+          bar.append(mkBtn('Удалить папку',()=>{if(!confirm('Удалить папку? Слова останутся, но без папки.'))return;return saveT({tfolders:tf.filter(f=>f.id!==g.id),assigned:patchWhere(x=>x.folder===g.id,x=>({...x,folder:''}))})}));
+        }
+        head.append(bar);list.append(head);
+        items.slice().reverse().forEach(a=>{
+          const r=document.createElement('div');r.className='game-missed-row';r.style.flexWrap='wrap';r.style.gap='6px';
+          r.innerHTML='<span><strong></strong> <em></em> <small></small></span>';
+          r.querySelector('strong').textContent=a.front;r.querySelector('em').textContent=a.back;r.querySelector('small').textContent=a.hidden?'· скрыто':'';
+          const mv=document.createElement('select');mv.className='field';mv.style.cssText='width:auto;padding:4px 8px;min-height:0';
+          mv.append(new Option('Без папки',''));tf.forEach(f=>mv.append(new Option(f.name,f.id)));mv.value=gidOf(a);
+          mv.onchange=async()=>{try{await saveT({assigned:patchWhere(x=>x.id===a.id,x=>({...x,folder:mv.value}))})}catch(e){ST('Не получилось сохранить.')}};
+          r.append(mv,mkBtn(a.hidden?'Показать':'Скрыть',()=>saveT({assigned:patchWhere(x=>x.id===a.id,x=>({...x,hidden:!x.hidden}))})),mkBtn('Удалить',()=>delAssigned(a.id)));
+          list.append(r);
+        });
+      });
+      if(!all.length)list.append(Object.assign(document.createElement('p'),{className:'field-hint',textContent:'Слов пока нет'}));
     }
     async function addAssigned(items){
       const add=items.filter(w=>w.front&&w.back);if(!add.length){ST('Нечего добавлять. Заполни слово и перевод.');return}
       try{
         const res=await F.runTransaction(db,async tx=>{
           const s=await tx.get(kidRef(curKid)),a=(s.data().assigned||[]).slice(),have=new Set(a.map(x=>low(x.front)));let n=0;
-          add.forEach(w=>{if(have.has(low(w.front)))return;have.add(low(w.front));a.push({id:makeId('t'),front:w.front,back:w.back,example:w.example||'',at:Date.now()});n++});
+          add.forEach(w=>{if(have.has(low(w.front)))return;have.add(low(w.front));a.push({id:makeId('t'),front:w.front,back:w.back,example:w.example||'',at:Date.now(),folder:$('stuFolder').value||'',hidden:$('stuHideNew').checked});n++});
           tx.update(kidRef(curKid),{assigned:a});return {a,n};
         });
-        curData.assigned=res.a;renderKid();ST('Добавлено слов: '+res.n+'. Ученик увидит их при следующем входе.');
+        curData.assigned=res.a;renderKid();ST('Добавлено слов: '+res.n+($('stuHideNew').checked?' (скрыты от ученика).':'. Ученик увидит их при следующем входе.'));
       }catch(e){console.warn(e);ST('Не получилось добавить слова.')}
     }
     async function delAssigned(id){
@@ -2286,6 +2352,18 @@ if(FIREBASE_CONFIG){
       if(!confirm('Удалить ученика из своего списка?'))return;
       try{await F.updateDoc(kidRef(curKid),{teacherUid:null})}catch(e){console.warn(e)}
       state.settings.students=students().filter(x=>x.uid!==curKid);save();curKid=null;ST('Ученик удалён. Чтобы добавить снова, введи его код.');showStuList();
+    };
+    $('stuRename').onclick=async()=>{
+      const n=prompt('Имя ученика',curData.tname||curData.name||'');if(n===null||!n.trim())return;
+      const v=n.trim().slice(0,40);
+      try{await F.updateDoc(kidRef(curKid),{tname:v});curData.tname=v;const st=students().find(x=>x.uid===curKid);if(st)st.name=v;save();renderKid();ST('Имя изменено.')}catch(e){console.warn(e);ST('Не получилось изменить имя.')}
+    };
+    $('stuNewFolder').onclick=async()=>{
+      const n=prompt('Название папки');if(n===null||!n.trim())return;
+      const tf=(curData.tfolders||[]).slice();
+      if(tf.some(f=>low(f.name)===low(n.trim()))){ST('Такая папка уже есть.');return}
+      const id=makeId('f');tf.push({id,name:n.trim().slice(0,40)});
+      try{await saveT({tfolders:tf});$('stuFolder').value=id;ST('Папка создана.')}catch(e){ST('Не получилось создать папку.')}
     };
     $('stuBack').onclick=showStuList;
     $('stuRefresh').onclick=async()=>{ST('Обновляю…');try{await loadKid();ST('')}catch(e){ST('Не получилось обновить.')}};
@@ -2366,7 +2444,8 @@ function pick(cards,skip=[]){
 }
 function options(card,cards,n=4){
   const seen=new Set([card.back.trim().toLowerCase()]),out=[card.back];
-  for(const c of shuffleArray(cards)){
+  const mixed=shuffleArray(cards),ordered=[...mixed.filter(c=>c.set===card.set),...mixed.filter(c=>c.set!==card.set)];
+  for(const c of ordered){
     const k=c.back.trim().toLowerCase();
     if(seen.has(k))continue;
     seen.add(k);out.push(c.back);if(out.length>=n)break;
